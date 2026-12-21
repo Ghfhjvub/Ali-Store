@@ -164,57 +164,11 @@ input[type=file]{display:none}
 [dir="ltr"] svg:has(> path[d="M15 18l-6-6 6-6"]) { transform: scaleX(-1); }
 [dir="ltr"] [style*="direction:ltr;text-align:right"] { text-align: left !important; }
 
-
-/* ===== نافذة دخول الإدارة الآمنة ===== */
-.admin-auth-overlay{position:fixed;inset:0;z-index:100000;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(3,3,8,.78);backdrop-filter:blur(12px)}
-.admin-auth-overlay.open{display:flex;animation:adminFade .22s ease-out}
-.admin-auth-card{position:relative;width:min(100%,420px);padding:30px 24px 24px;border:1px solid rgba(177,59,224,.38);border-radius:28px;background:radial-gradient(120% 80% at 50% 0%,#302044 0%,#17171f 58%);box-shadow:0 28px 90px #000b,0 0 45px #8b2be222;color:#f6f2fb;font-family:'Cairo','Segoe UI',sans-serif}
-.admin-auth-close{position:absolute;top:14px;left:14px;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#ffffff12;border:1px solid #ffffff18;font-size:23px;color:#ddd}
-.admin-auth-mark{width:62px;height:62px;margin:0 auto 14px;border-radius:20px;display:grid;place-items:center;background:linear-gradient(135deg,#8b2be2,#bd39ec);box-shadow:0 12px 30px #8b2be244}
-.admin-auth-title{text-align:center;font-size:25px;font-weight:800;margin:0}
-.admin-auth-sub{text-align:center;color:#aaa6b7;font-size:13px;margin:4px 0 24px}
-.admin-auth-label{display:block;font-size:13px;font-weight:700;color:#d7d0e2;margin:0 2px 7px}
-.admin-auth-input{width:100%;height:52px;border:1px solid #393443;border-radius:15px;background:#24232c;color:#fff;padding:0 15px;outline:none;direction:ltr;text-align:left;font-family:inherit;font-size:15px}
-.admin-auth-input:focus{border-color:#b13be0;box-shadow:0 0 0 3px #9b30d933}
-.admin-auth-field{margin-bottom:15px}
-.admin-auth-submit{width:100%;height:53px;border-radius:16px;margin-top:7px;background:linear-gradient(110deg,#7924c7,#b13be0);color:#fff;font-family:inherit;font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 12px 28px #8b2be244}
-.admin-auth-submit:disabled{opacity:.65;cursor:wait}
-.admin-auth-note{margin-top:16px;text-align:center;color:#898596;font-size:10px;letter-spacing:1.1px;font-weight:700}
-.admin-auth-error{display:none;margin:0 0 12px;padding:10px 12px;border:1px solid #9e414b;border-radius:12px;background:#4a2028;color:#ffc4cb;font-size:13px;line-height:1.6}
-.admin-auth-error.show{display:block}
-@keyframes adminFade{from{opacity:0}to{opacity:1}}
-@media(max-width:430px){.admin-auth-card{padding:28px 20px 22px;border-radius:24px}}
-
 </style>
 </head>
 <body>
 <!-- الإعدادات: ابحث عن  window.ALLIIUP  (رقم واتساب الدعم) قرب نهاية الملف. بيانات الحسابات التجريبية في  seedUsers() -->
 <div id="app"></div>
-
-<div id="adminAuthOverlay" class="admin-auth-overlay" role="dialog" aria-modal="true" aria-labelledby="adminAuthTitle">
-  <div class="admin-auth-card">
-    <button type="button" class="admin-auth-close" id="adminAuthClose" aria-label="إغلاق">×</button>
-    <div class="admin-auth-mark" aria-hidden="true">
-      <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.2 2.2 3.1-.1.8 3 2.6 1.7-1.2 2.9 1.2 2.9-2.6 1.7-.8 3-3.1-.1L12 22l-2.2-2.2-3.1.1-.8-3-2.6-1.7 1.2-2.9-1.2-2.9 2.6-1.7.8-3 3.1.1z"/><path d="M9 12l2 2 4-4"/></svg>
-    </div>
-    <h2 id="adminAuthTitle" class="admin-auth-title">لوحة الإدارة</h2>
-    <p class="admin-auth-sub">سجّل الدخول للوصول إلى إدارة الموقع</p>
-    <form id="adminAuthForm" autocomplete="on">
-      <div class="admin-auth-field">
-        <label class="admin-auth-label" for="adminAuthEmail">البريد الإلكتروني</label>
-        <input class="admin-auth-input" id="adminAuthEmail" type="email" autocomplete="username" placeholder="البريد الإلكتروني للمدير" required>
-      </div>
-      <div class="admin-auth-field">
-        <label class="admin-auth-label" for="adminAuthPassword">كلمة المرور</label>
-        <input class="admin-auth-input" id="adminAuthPassword" type="password" autocomplete="current-password" placeholder="••••••••••••" required>
-      </div>
-      <div id="adminAuthError" class="admin-auth-error" role="alert"></div>
-      <button id="adminAuthSubmit" class="admin-auth-submit" type="submit">دخول لوحة الإدارة</button>
-    </form>
-    <div class="admin-auth-note">SECURE ADMIN AUTHENTICATION</div>
-  </div>
-</div>
-
 <div id="visitorCounter" style="position:fixed;z-index:9999;bottom:12px;left:12px;padding:7px 12px;border-radius:18px;background:#20202a;border:1px solid #414151;color:#eee;font:600 12px Cairo,sans-serif;box-shadow:0 5px 18px #0007">👁 الزوار: <span id="visitorCount">...</span></div>
 
 <!-- واجهة التطبيق (القالب). عدّل النصوص والتصميم هنا. -->
@@ -2675,74 +2629,38 @@ class Component extends DCLogic {
     }
   }
   async requestAdminPanel() {
-    const overlay = document.getElementById('adminAuthOverlay');
-    const email = document.getElementById('adminAuthEmail');
-    const password = document.getElementById('adminAuthPassword');
-    const error = document.getElementById('adminAuthError');
-    if (!overlay) return this.say('تعذر فتح نافذة الإدارة. أعد تحميل الصفحة.');
-    error.textContent = '';
-    error.classList.remove('show');
-    email.value = '';
-    password.value = '';
-    overlay.classList.add('open');
-    setTimeout(() => email.focus(), 80);
-  }
-  async submitAdminLogin() {
-    const overlay = document.getElementById('adminAuthOverlay');
-    const emailEl = document.getElementById('adminAuthEmail');
-    const passEl = document.getElementById('adminAuthPassword');
-    const errorEl = document.getElementById('adminAuthError');
-    const submit = document.getElementById('adminAuthSubmit');
-    const email = String(emailEl.value || '').trim().toLowerCase();
-    const password = String(passEl.value || '');
-    const showError = (message) => { errorEl.textContent = message; errorEl.classList.add('show'); };
-    errorEl.textContent = '';
-    errorEl.classList.remove('show');
-    if (!EMAIL_RE.test(email)) return showError('يرجى إدخال بريد إلكتروني صحيح.');
-    if (!password) return showError('يرجى إدخال كلمة المرور.');
-    submit.disabled = true;
-    submit.textContent = 'جارٍ التحقق من بيانات المدير…';
-    let authenticatedHere = false;
+    const authUser = fbAuth.currentUser;
+    if (!authUser || !authUser.email) {
+      this.say('سجّل الدخول أولاً بالحساب المخصّص للمدير');
+      return;
+    }
+    const entered = window.prompt('أدخل البريد الإلكتروني لحساب المدير:');
+    if (entered === null) return;
+    const email = entered.trim().toLowerCase();
+    if (!EMAIL_RE.test(email)) {
+      this.say('اكتب بريداً إلكترونياً صحيحاً');
+      return;
+    }
+    if (email !== String(authUser.email || '').trim().toLowerCase()) {
+      this.say('هذا البريد لا يطابق الحساب المسجّل دخوله على هذا الجهاز');
+      return;
+    }
     try {
-      // لا ننشئ مستند مستخدم تلقائياً هنا: يجب أن يكون حساب المدير موجوداً مسبقاً.
-      const credential = await fbAuth.signInWithEmailAndPassword(email, password);
-      authenticatedHere = true;
-      const authUser = credential.user;
+      // Verify the role from Firestore; the typed email alone never grants admin access.
       const snap = await fbDb.collection('users').doc(authUser.uid).get();
-      const profile = snap.exists ? (snap.data() || {}) : {};
-      if (!snap.exists || profile.role !== 'admin') {
-        await fbAuth.signOut();
-        authenticatedHere = false;
-        showError('تم التحقق من الحساب، لكن لا توجد له صلاحية مدير في Firestore.');
+      if (!snap.exists || !snap.data() || snap.data().role !== 'admin') {
+        this.say('ليس لديك صلاحية مدير لهذا الحساب');
         return;
       }
       const all = await fbDb.collection('users').get();
       this.setState({
         users: all.docs.map(d => Object.assign({uid:d.id}, d.data())),
-        cur: authUser.email || email,
-        screen:'admin', sub:null, sheet:null, tab:'home', logging:false
+        screen:'admin', sub:null, sheet:null, tab:'home'
       });
-      overlay.classList.remove('open');
-      passEl.value = '';
-      this.say('تم تسجيل الدخول وفتح لوحة الإدارة بنجاح.');
+      this.say('تم فتح لوحة إدارة الموقع');
     } catch (e) {
-      console.error('Admin sign-in failed', e);
-      if (authenticatedHere) {
-        try { await fbAuth.signOut(); } catch (_) {}
-      }
-      const c = e && e.code;
-      showError(
-        c === 'auth/user-not-found' || c === 'auth/wrong-password' || c === 'auth/invalid-credential'
-          ? 'البريد الإلكتروني أو كلمة المرور غير صحيحة.'
-          : c === 'auth/too-many-requests'
-          ? 'محاولات كثيرة. يرجى الانتظار ثم المحاولة مجدداً.'
-          : c === 'permission-denied' || c === 'firestore/permission-denied'
-          ? 'تعذر قراءة صلاحيات المدير. تحقق من Firestore Security Rules.'
-          : 'تعذر تسجيل الدخول. تحقق من اتصال الإنترنت وإعدادات Firebase.'
-      );
-    } finally {
-      submit.disabled = false;
-      submit.textContent = 'دخول لوحة الإدارة';
+      console.error('Admin access check failed', e);
+      this.say('تعذر التحقق من صلاحيات المدير. راجع اتصال Firebase وFirestore Rules.');
     }
   }
   async logout() {
@@ -3417,22 +3335,7 @@ class Component extends DCLogic {
 
 window.addEventListener('DOMContentLoaded', () => {
   const app=new Component();
-  window.alliiupApp = app;
   mountApp(app,'#app','#tpl');
-  const adminOverlay = document.getElementById('adminAuthOverlay');
-  const adminForm = document.getElementById('adminAuthForm');
-  const adminClose = document.getElementById('adminAuthClose');
-  if (adminForm) adminForm.addEventListener('submit', ev => {
-    ev.preventDefault();
-    app.submitAdminLogin();
-  });
-  if (adminClose) adminClose.addEventListener('click', () => adminOverlay.classList.remove('open'));
-  if (adminOverlay) adminOverlay.addEventListener('click', ev => {
-    if (ev.target === adminOverlay) adminOverlay.classList.remove('open');
-  });
-  document.addEventListener('keydown', ev => {
-    if (ev.key === 'Escape' && adminOverlay) adminOverlay.classList.remove('open');
-  });
   fbAuth.onAuthStateChanged(async user=>{
     // استعادة الجلسة المحفوظة حتى لو لم يتم تأكيد البريد الإلكتروني.
     if(!user||app.state.screen!=='login'||app.state.logging)return;
