@@ -446,6 +446,18 @@ input[type=file]{display:none}
       </sc-for>
     </div>
 
+    <!-- Secure admin entry: verifies the active Firebase account and its Firestore role -->
+    <button class="press card stag" onClick="{{requestAdminPanel}}" style="width:100%;margin-top:14px;padding:16px 18px;display:flex;align-items:center;gap:14px;border:1px solid #7040a0;background:linear-gradient(135deg,#2b1b3d,#1a1a21)">
+      <span class="ico" style="width:46px;height:46px;background:linear-gradient(135deg,#8b2be2,#bd39ec)">
+        <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.2 2.2 3.1-.1.8 3 2.6 1.7-1.2 2.9 1.2 2.9-2.6 1.7-.8 3-3.1-.1L12 22l-2.2-2.2-3.1.1-.8-3-2.6-1.7 1.2-2.9-1.2-2.9 2.6-1.7.8-3 3.1.1z"/><path d="M9 12l2 2 4-4"/></svg>
+      </span>
+      <span style="flex:1;text-align:right">
+        <span style="display:block;font-size:16px;font-weight:800;color:#e9c7ff">إدارة الموقع</span>
+        <span class="muted" style="display:block;font-size:12.5px;margin-top:2px">الدخول إلى لوحة إدارة Alliiup</span>
+      </span>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#d7a2ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+    </button>
+
     <div class="muted" style="font-size:14px;margin:22px 4px 8px;font-weight:600">تفضيلات التطبيق</div>
     <div class="card stag" style="overflow:hidden;animation-delay:230ms">
       <sc-for list="{{prefRows}}" as="r" hint-placeholder-count="4">
@@ -2616,6 +2628,41 @@ class Component extends DCLogic {
       this.authFail(c==='auth/email-already-in-use'?'هذا البريد مسجّل بالفعل في Firebase. انتقل إلى تسجيل الدخول، وإذا كان ملفه ناقصاً فسيُصلحه الموقع تلقائياً.':c==='auth/weak-password'?'كلمة المرور ضعيفة':c==='permission-denied'?'تم إنشاء الحساب لكن Firestore رفض حفظ بياناته. راجع Rules ثم سجّل الدخول بنفس الحساب لإكمال ملفه.':'تعذر إنشاء الحساب. تحقق من إعدادات Firebase والإنترنت.');
     }
   }
+  async requestAdminPanel() {
+    const authUser = fbAuth.currentUser;
+    if (!authUser || !authUser.email) {
+      this.say('سجّل الدخول أولاً بالحساب المخصّص للمدير');
+      return;
+    }
+    const entered = window.prompt('أدخل البريد الإلكتروني لحساب المدير:');
+    if (entered === null) return;
+    const email = entered.trim().toLowerCase();
+    if (!EMAIL_RE.test(email)) {
+      this.say('اكتب بريداً إلكترونياً صحيحاً');
+      return;
+    }
+    if (email !== String(authUser.email || '').trim().toLowerCase()) {
+      this.say('هذا البريد لا يطابق الحساب المسجّل دخوله على هذا الجهاز');
+      return;
+    }
+    try {
+      // Verify the role from Firestore; the typed email alone never grants admin access.
+      const snap = await fbDb.collection('users').doc(authUser.uid).get();
+      if (!snap.exists || !snap.data() || snap.data().role !== 'admin') {
+        this.say('ليس لديك صلاحية مدير لهذا الحساب');
+        return;
+      }
+      const all = await fbDb.collection('users').get();
+      this.setState({
+        users: all.docs.map(d => Object.assign({uid:d.id}, d.data())),
+        screen:'admin', sub:null, sheet:null, tab:'home'
+      });
+      this.say('تم فتح لوحة إدارة الموقع');
+    } catch (e) {
+      console.error('Admin access check failed', e);
+      this.say('تعذر التحقق من صلاحيات المدير. راجع اتصال Firebase وFirestore Rules.');
+    }
+  }
   async logout() {
     try{await fbAuth.signOut();}catch(e){}
     this.uid='';
@@ -3067,6 +3114,7 @@ class Component extends DCLogic {
         { label:'عن التطبيق', d:ICON.info, go:() => this.say('Alliiup — الإصدار 2.0 (نموذج تفاعلي)') }
       ]),
       logout: () => this.logout(),
+      requestAdminPanel: () => this.requestAdminPanel(),
 
       /* ---------- sub pages ---------- */
       subSuccess: s.sub === 'success', subProfile: s.sub === 'profile', subSecurity: s.sub === 'security', subLimits: s.sub === 'limits',
