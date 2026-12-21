@@ -2309,7 +2309,7 @@ input[type=file]{display:none}
    whatsapp: رقم واتساب الدعم الفني بصيغة دولية بدون + أو أصفار، مثال السودان: '2499XXXXXXXX'
    (يفتح زر «تواصل مع الدعم عبر واتساب» في شاشة «نسيت كلمة المرور؟» محادثة مع هذا الرقم). */
 window.ALLIIUP = {
-  whatsapp: ''
+  whatsapp: '201557368974'
 };
 
 </script>
@@ -3361,5 +3361,31 @@ window.addEventListener('DOMContentLoaded', () => {
 });
 
 </script>
+
+<button id="pwaInstallButton" type="button" aria-label="تثبيت تطبيق Alliiup"
+ style="position:fixed;right:16px;bottom:20px;z-index:999999;display:flex;align-items:center;gap:9px;padding:13px 19px;border:1px solid #ffffff45;border-radius:28px;background:linear-gradient(120deg,#7924c7,#b13be0);color:#fff;font-family:inherit;font-size:14px;font-weight:800;box-shadow:0 12px 32px #0009;cursor:pointer">
+ <span aria-hidden="true">⬇</span> تثبيت التطبيق
+</button>
+<script>
+(function(){
+ let deferredPrompt=null;
+ const b=document.getElementById('pwaInstallButton');
+ if(!b)return;
+ const standalone=window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone===true;
+ if(standalone){b.style.display='none';return;}
+ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferredPrompt=e;});
+ window.addEventListener('appinstalled',function(){b.style.display='none';deferredPrompt=null;});
+ b.addEventListener('click',async function(){
+   if(deferredPrompt){
+     deferredPrompt.prompt();
+     await deferredPrompt.userChoice;
+     deferredPrompt=null;
+   }else{
+     alert('إذا لم تظهر نافذة التثبيت: افتح قائمة Chrome ⋮ ثم اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».');
+   }
+ });
+})();
+</script>
+
 </body>
 </html>
