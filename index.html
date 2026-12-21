@@ -2567,13 +2567,9 @@ class Component extends DCLogic {
     try {
       await fbAuth.setPersistence(s.remember ? firebase.auth.Auth.Persistence.LOCAL : firebase.auth.Auth.Persistence.SESSION);
       const credential = await fbAuth.signInWithEmailAndPassword(email, s.fPass);
+      // تسجيل الدخول لا يتطلب تأكيد البريد الإلكتروني.
       // استعادة/إنشاء ملف Firestore أولاً حتى لا يبقى حساب Authentication يتيماً.
       const u = await this.ensureUserProfile(credential.user);
-      if (!credential.user.emailVerified) {
-        await fbAuth.signOut();
-        this.setState({logging:false});
-        return this.authFail('حسابك موجود، لكن يجب تأكيد بريدك الإلكتروني من رسالة Firebase قبل تسجيل الدخول.');
-      }
       if (u.banned) { await fbAuth.signOut(); this.setState({logging:false}); return this.authFail('تم حظر هذا الحساب. تواصل مع الدعم الفني.'); }
       if (u.role === 'admin') {
         const all = await fbDb.collection('users').get();
@@ -2581,7 +2577,6 @@ class Component extends DCLogic {
       } else this.setState({users:[u]});
       this.enter(u);
     } catch(e) {
-      try { if (fbAuth.currentUser && !fbAuth.currentUser.emailVerified) await fbAuth.signOut(); } catch (_) {}
       this.setState({logging:false});
       const c=e && e.code;
       this.authFail(c==='auth/user-not-found'||c==='auth/wrong-password'||c==='auth/invalid-credential'?'البريد أو كلمة المرور غير صحيحة':c==='auth/too-many-requests'?'محاولات كثيرة. حاول لاحقاً':c==='permission-denied'?'تعذر حفظ ملف الحساب في Firestore. راجع Rules ثم حاول تسجيل الدخول مجدداً.':'تعذر تسجيل الدخول. تحقق من إعدادات Firebase والإنترنت.');
@@ -2609,12 +2604,12 @@ class Component extends DCLogic {
       const u=mkUser({email,name,role:'customer',notifs:[{id:'n'+Date.now(),text:'أهلاً بك في Alliiup! ابدأ باستخدام الخدمات المتاحة.',date:stamp(new Date()),read:false}]},0);
       delete u.pass;
       await fbDb.collection('users').doc(cred.user.uid).set(u);
-      await cred.user.sendEmailVerification();
-      await fbAuth.signOut();
+      // Firebase يسجل المستخدم دخوله تلقائياً بعد إنشاء الحساب؛ لا نرسل رسالة تحقق ولا نسجل خروجه.
       this.setState({logging:false,authMode:'login',fPass:'',fPass2:''});
-      this.say('أنشأنا حسابك. افتح رسالة التحقق في بريدك الإلكتروني ثم سجّل الدخول.');
+      this.enter(u);
+      this.say('تم إنشاء حسابك وتسجيل دخولك بنجاح. أهلاً بك في Alliiup!');
     }catch(e){
-      // لا نترك جلسة جزئية مفتوحة إذا فشل إنشاء ملف Firestore أو إرسال رسالة التحقق.
+      // إذا تعذر حفظ ملف المستخدم في Firestore، ننهي الجلسة الجزئية ويمكن إكمال الملف عند تسجيل الدخول لاحقاً.
       try { if (fbAuth.currentUser) await fbAuth.signOut(); } catch (_) {}
       this.setState({logging:false});
       const c=e&&e.code;
@@ -3294,7 +3289,8 @@ window.addEventListener('DOMContentLoaded', () => {
   const app=new Component();
   mountApp(app,'#app','#tpl');
   fbAuth.onAuthStateChanged(async user=>{
-    if(!user||!user.emailVerified||app.state.screen!=='login')return;
+    // استعادة الجلسة المحفوظة حتى لو لم يتم تأكيد البريد الإلكتروني.
+    if(!user||app.state.screen!=='login'||app.state.logging)return;
     try{
       const profile=await app.ensureUserProfile(user);
       if(profile.banned){await fbAuth.signOut();return;}
