@@ -3,8 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <title>Ali Store | Alliiup</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 48 48%22%3E%3Crect width=%2248%22 height=%2248%22 rx=%2212%22 fill=%22%236d28d9%22/%3E%3Cpath d=%22M9 38 24 8l15 30M16 29h16%22 stroke=%22white%22 stroke-width=%226%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3C/svg%3E">
+  <title>Alliiup</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNTYiIGhlaWdodD0iMjU2IiB2aWV3Qm94PSIwIDAgNDggNDgiIGZpbGw9Im5vbmUiPgogIDxjaXJjbGUgY3g9IjI0IiBjeT0iMjQiIHI9IjI0IiBmaWxsPSIjZjFlY2ZiIi8+CiAgPGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjYjEzYmUwIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjNmQyOGQ5Ii8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+CiAgPHBhdGggZD0iTTEzIDM0IDI0IDEzbDExIDIxIiBzdHJva2U9InVybCgjZykiIHN0cm9rZS13aWR0aD0iNC41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KICA8cGF0aCBkPSJNMTggMjhoMTIiIHN0cm9rZT0idXJsKCNnKSIgc3Ryb2tlLXdpZHRoPSI0LjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxjaXJjbGUgY3g9IjM1IiBjeT0iMTIiIHI9IjMiIGZpbGw9IiNmNTllMGIiLz4KPC9zdmc+Cg==" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
   <style>
 body{margin:0;background:#0e0e12}
 *{box-sizing:border-box}
@@ -150,9 +152,9 @@ input[type=file]{display:none}
 </style>
 </head>
 <body>
+<!-- الإعدادات: ابحث عن  window.ALLIIUP  (رقم واتساب الدعم) قرب نهاية الملف. بيانات الحسابات التجريبية في  seedUsers() -->
 <div id="app"></div>
-<a href="https://wa.me/201557368974" target="_blank" rel="noopener noreferrer" aria-label="تواصل عبر واتساب"
-   style="position:fixed;z-index:9999;right:14px;bottom:14px;width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#20c763;color:#fff;box-shadow:0 6px 22px #0007;text-decoration:none;font:700 25px Arial">✆</a>
+<div id="visitorCounter" style="position:fixed;z-index:9999;bottom:12px;left:12px;padding:7px 12px;border-radius:18px;background:#20202a;border:1px solid #414151;color:#eee;font:600 12px Cairo,sans-serif;box-shadow:0 5px 18px #0007">👁 الزوار: <span id="visitorCount">...</span></div>
 
 <!-- واجهة التطبيق (القالب). عدّل النصوص والتصميم هنا. -->
 <template id="tpl">
@@ -191,11 +193,11 @@ input[type=file]{display:none}
   <div style="position:absolute;top:350px;left:0;right:0;text-align:center">
     <div style="font-size:36px;font-weight:800;letter-spacing:.5px;line-height:1.2">Alliiup</div>
     <div class="muted" style="font-size:14px;margin-top:2px">ألعابك واشتراكاتك وفواتيرك… من محفظة واحدة</div>
-    <div id="visitor-counter" style="margin-top:10px;font-size:12px;color:#b8b8c8">الزوار: …</div>
   </div>
 
   <div class="tabin" style="position:absolute;left:0;right:0;bottom:0;top:432px;background:#1a1a21;border-radius:34px 34px 0 0;border-top:1px solid #2f2f3a;padding:22px 22px 0;overflow-y:auto;scrollbar-width:none">
     <div style="font-size:26px;font-weight:800;margin-bottom:10px">{{authTitle}}</div>
+    <sc-if value="{{authNormal}}" hint-placeholder-val="{{ true }}">
     <div class="{{authShk}}">
     <sc-if value="{{authSignup}}" hint-placeholder-val="{{ false }}">
       <label for="fn" style="display:block;font-size:14px;font-weight:600;color:#c4c4d2;margin-bottom:6px">الاسم الكامل</label>
@@ -239,6 +241,17 @@ input[type=file]{display:none}
     <div style="display:flex;align-items:center;gap:14px;margin:12px 0;color:#a8a8b8;font-size:14px"><div style="flex:1;height:1px;background:#34343f"></div><span>أو</span><div style="flex:1;height:1px;background:#34343f"></div></div>
     <sc-if value="{{authLogin}}" hint-placeholder-val="{{ true }}"><button class="press btn2" onClick="{{goSignup}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8z M4 21a8 8 0 0 1 16 0 M19 3v6 M16 6h6"></path></svg><span>إنشاء حساب جديد</span></button></sc-if>
     <sc-if value="{{authSignup}}" hint-placeholder-val="{{ false }}"><button class="press btn2" onClick="{{goLogin}}"><span>لديّ حساب بالفعل – تسجيل الدخول</span></button></sc-if>
+    </sc-if>
+    <sc-if value="{{authForgot}}" hint-placeholder-val="{{ false }}">
+    <div class="card" style="padding:16px 18px;margin-bottom:14px;line-height:1.8">
+      <div style="font-size:16px;font-weight:800;margin-bottom:6px">نسيت كلمة المرور؟</div>
+      <div class="muted" style="font-size:14px">لحماية حسابك، لا يمكن استعادة كلمة المرور من هنا. تواصل مع الدعم الفني على واتساب، وبعد التحقق من هويتك تضع الإدارة لك كلمة مرور جديدة.</div>
+    </div>
+    <label for="fgem" style="display:block;font-size:14px;font-weight:600;color:#c4c4d2;margin-bottom:6px">بريدك الإلكتروني (يُضاف إلى رسالتك)</label>
+    <div class="field"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--tx)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18v12H3z M3 7l9 6 9-6"></path></svg><input id="fgem" type="email" placeholder="name@example.com" value="{{fEmail}}" onInput="{{onFEmail}}" autocomplete="email" style="text-align:right;direction:ltr"></div>
+    <div style="margin-top:16px"><button class="press btn" onClick="{{openWhatsApp}}" aria-label="تواصل مع الدعم عبر واتساب" style="gap:10px;background:linear-gradient(90deg,#25d366,#128c7e)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.7-4.9A8.5 8.5 0 1 1 8 19.4L3 21z M9 9.5c0 3 2.5 5.5 5.5 5.5l1.3-1.4-2-1-1 .7a4 4 0 0 1-1.8-1.8l.7-1-1-2z"></path></svg><span>تواصل مع الدعم عبر واتساب</span></button></div>
+    <div style="margin-top:12px"><button class="press btn2" onClick="{{backLogin}}">العودة لتسجيل الدخول</button></div>
+    </sc-if>
     <div style="height:24px"></div>
   </div>
 </div>
@@ -636,6 +649,15 @@ input[type=file]{display:none}
             <sc-if value="{{m.banned}}" hint-placeholder-val="{{ false }}"><span style="font-size:12px;font-weight:800;padding:3px 10px;border-radius:12px;background:#3a1c20;color:#ff8a8a;flex:none">محظور</span></sc-if>
           </div>
           <div style="margin-top:10px"><button class="press" onClick="{{m.ban}}" aria-label="حظر الحساب" style="width:100%;height:40px;border-radius:20px;background:{{m.banBg}};border:1px solid #34343f;color:{{m.banFg}};font-weight:800;font-size:13.5px">{{m.banLabel}}</button></div>
+          <div style="margin-top:10px"><button class="press" onClick="{{m.acctToggle}}" aria-label="تعديل الحساب" style="width:100%;height:40px;border-radius:20px;background:#1f1f27;border:1px solid #34343f;color:var(--tx);font-weight:800;font-size:13.5px">{{m.acctBtn}}</button></div>
+          <div class="expand" style="grid-template-rows:{{m.acctRows}}"><div><div style="padding-top:12px">
+            <label style="display:block;font-size:13px;font-weight:600;color:#c4c4d2;margin-bottom:6px">بريد جديد للحساب</label>
+            <div class="field" style="height:48px"><input type="email" aria-label="بريد جديد للحساب" value="{{m.aeEmail}}" onInput="{{m.onAeEmail}}" style="direction:ltr;text-align:right"></div>
+            <div style="margin-top:8px"><button class="press btn2" onClick="{{m.saveAeEmail}}" style="height:42px;font-size:14px">حفظ البريد</button></div>
+            <label style="display:block;font-size:13px;font-weight:600;color:#c4c4d2;margin:12px 0 6px">كلمة مرور جديدة للحساب (6 أحرف على الأقل)</label>
+            <div class="field" style="height:48px"><input type="text" aria-label="كلمة مرور جديدة للحساب" value="{{m.aePass}}" onInput="{{m.onAePass}}" autocomplete="off" style="direction:ltr;text-align:right"><button class="press" onClick="{{m.genPass}}" style="font-size:13px;font-weight:800;color:var(--tx);padding:0 6px;flex:none">توليد</button></div>
+            <div style="margin-top:8px"><button class="press btn" onClick="{{m.saveAePass}}" style="height:42px;font-size:14px">تغيير كلمة المرور</button></div>
+          </div></div></div>
           <div style="display:flex;gap:10px;margin-top:12px">
             <button class="press btn2" onClick="{{m.toggle}}" style="height:42px;font-size:14px;flex:1">{{m.btn}}</button>
             <button class="press" onClick="{{m.fire}}" style="flex:1;height:42px;border-radius:21px;background:#3a1c20;border:1.5px solid #8a3a42;color:#ff8a8a;font-weight:800;font-size:14px">إنهاء التعيين</button>
@@ -655,6 +677,15 @@ input[type=file]{display:none}
             <button class="press btn2" onClick="{{m.toggle}}" style="width:auto;height:40px;padding:0 14px;font-size:13.5px;flex:none">{{m.btn}}</button>
           </div>
           <div style="margin-top:10px"><button class="press" onClick="{{m.ban}}" aria-label="حظر الحساب" style="width:100%;height:40px;border-radius:20px;background:{{m.banBg}};border:1px solid #34343f;color:{{m.banFg}};font-weight:800;font-size:13.5px">{{m.banLabel}}</button></div>
+          <div style="margin-top:10px"><button class="press" onClick="{{m.acctToggle}}" aria-label="تعديل الحساب" style="width:100%;height:40px;border-radius:20px;background:#1f1f27;border:1px solid #34343f;color:var(--tx);font-weight:800;font-size:13.5px">{{m.acctBtn}}</button></div>
+          <div class="expand" style="grid-template-rows:{{m.acctRows}}"><div><div style="padding-top:12px">
+            <label style="display:block;font-size:13px;font-weight:600;color:#c4c4d2;margin-bottom:6px">بريد جديد للحساب</label>
+            <div class="field" style="height:48px"><input type="email" aria-label="بريد جديد للحساب" value="{{m.aeEmail}}" onInput="{{m.onAeEmail}}" style="direction:ltr;text-align:right"></div>
+            <div style="margin-top:8px"><button class="press btn2" onClick="{{m.saveAeEmail}}" style="height:42px;font-size:14px">حفظ البريد</button></div>
+            <label style="display:block;font-size:13px;font-weight:600;color:#c4c4d2;margin:12px 0 6px">كلمة مرور جديدة للحساب (6 أحرف على الأقل)</label>
+            <div class="field" style="height:48px"><input type="text" aria-label="كلمة مرور جديدة للحساب" value="{{m.aePass}}" onInput="{{m.onAePass}}" autocomplete="off" style="direction:ltr;text-align:right"><button class="press" onClick="{{m.genPass}}" style="font-size:13px;font-weight:800;color:var(--tx);padding:0 6px;flex:none">توليد</button></div>
+            <div style="margin-top:8px"><button class="press btn" onClick="{{m.saveAePass}}" style="height:42px;font-size:14px">تغيير كلمة المرور</button></div>
+          </div></div></div>
           <div class="expand" style="grid-template-rows:{{m.rows}}"><div><div style="padding-top:12px"><div class="muted" style="font-size:13px;margin-bottom:8px">اختر الوظيفة:</div><div style="display:flex;gap:8px;flex-wrap:wrap"><sc-for list="{{m.chips}}" as="c" hint-placeholder-count="3"><button class="press chip {{c.cls}}" onClick="{{c.tap}}">{{c.label}}</button></sc-for></div></div></div></div>
         </div>
       </sc-for>
@@ -670,6 +701,8 @@ input[type=file]{display:none}
         <div class="muted" style="font-size:13px">{{aRole}}</div>
       <label for="pe" style="display:block;font-size:13.5px;font-weight:600;color:#c4c4d2;margin:10px 0 6px">البريد الإلكتروني</label>
       <div class="field" style="height:50px"><input id="pe" type="email" placeholder="name@example.com" value="{{pEmail}}" onInput="{{onPEmail}}" style="direction:ltr;text-align:right"></div>
+      <label for="pep" style="display:block;font-size:13.5px;font-weight:600;color:#c4c4d2;margin:10px 0 6px">كلمة المرور الحالية</label>
+      <div class="field" style="height:50px"><input id="pep" type="password" placeholder="••••••" value="{{pEmPass}}" onInput="{{onPEmPass}}" style="direction:ltr;text-align:right"></div>
       <div style="margin-top:12px"><button class="press btn" onClick="{{saveEmail}}" style="height:46px;font-size:15px">حفظ البريد الجديد</button></div>
       </div>
       <div class="card" style="padding:16px 18px;margin-bottom:14px">
@@ -824,6 +857,25 @@ input[type=file]{display:none}
       <div style="display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid #2b2b35"><span class="ico" style="width:42px;height:42px;border-radius:13px;background:#2a2433;color:var(--tx)"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"></path></svg></span><span><span class="muted" style="display:block;font-size:13.5px">البريد الإلكتروني</span><span style="font-size:17px;font-weight:700;direction:ltr;display:block;text-align:right">{{emailText}}</span></span></div>
       <div style="display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid #2b2b35"><span class="ico" style="width:42px;height:42px;border-radius:13px;background:#2a2433;color:var(--tx)"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v14H4z M4 10h16 M8 3v4 M16 3v4"></path></svg></span><span><span class="muted" style="display:block;font-size:13.5px">رقم المحفظة</span><span style="font-size:17px;font-weight:700;direction:ltr;display:block;text-align:right">{{walletId}}</span></span></div>
       <div style="display:flex;align-items:center;gap:14px;padding:14px 0"><span class="ico" style="width:42px;height:42px;border-radius:13px;background:#2a2433;color:var(--tx)"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z M12 7v5l3 2"></path></svg></span><span><span class="muted" style="display:block;font-size:13.5px">تاريخ الانضمام</span><span style="font-size:17px;font-weight:700;direction:ltr;display:block;text-align:right">{{joinDate}}</span></span></div>
+    </div>
+    <div class="card stag" style="margin-top:12px;padding:16px 18px;animation-delay:200ms">
+      <div style="font-size:17px;font-weight:800">الحساب والأمان</div>
+      <div style="font-size:15px;font-weight:800;margin-top:14px">تغيير البريد الإلكتروني</div>
+      <label for="qe" style="display:block;font-size:13.5px;font-weight:600;color:#c4c4d2;margin:10px 0 6px">البريد الجديد</label>
+      <div class="field" style="height:50px"><input id="qe" type="email" placeholder="name@example.com" value="{{pEmail}}" onInput="{{onPEmail}}" style="direction:ltr;text-align:right"></div>
+      <label for="qep" style="display:block;font-size:13.5px;font-weight:600;color:#c4c4d2;margin:10px 0 6px">كلمة المرور الحالية</label>
+      <div class="field" style="height:50px"><input id="qep" type="password" placeholder="••••••" value="{{pEmPass}}" onInput="{{onPEmPass}}" style="direction:ltr;text-align:right"></div>
+      <div style="margin-top:12px"><button class="press btn" onClick="{{saveEmail}}" style="height:46px;font-size:15px">حفظ البريد الجديد</button></div>
+      <div style="height:1px;background:#2b2b35;margin:18px 0 4px"></div>
+      <div style="font-size:15px;font-weight:800;margin-top:12px">تغيير كلمة المرور</div>
+      <label for="qo" style="display:block;font-size:13.5px;font-weight:600;color:#c4c4d2;margin:10px 0 6px">كلمة المرور الحالية</label>
+      <div class="field" style="height:50px"><input id="qo" type="password" placeholder="••••••" value="{{pOld}}" onInput="{{onPOld}}" style="direction:ltr;text-align:right"></div>
+      <label for="qn" style="display:block;font-size:13.5px;font-weight:600;color:#c4c4d2;margin:10px 0 6px">كلمة المرور الجديدة (6 أحرف على الأقل)</label>
+      <div class="field" style="height:50px"><input id="qn" type="password" placeholder="••••••" value="{{pNew}}" onInput="{{onPNew}}" style="direction:ltr;text-align:right"></div>
+      <label for="qn2" style="display:block;font-size:13.5px;font-weight:600;color:#c4c4d2;margin:10px 0 6px">تأكيد كلمة المرور الجديدة</label>
+      <div class="field" style="height:50px"><input id="qn2" type="password" placeholder="••••••" value="{{pNew2}}" onInput="{{onPNew2}}" style="direction:ltr;text-align:right"></div>
+      <sc-if value="{{hasPMsg}}" hint-placeholder-val="{{ false }}"><div class="a1" role="status" style="margin-top:12px;padding:10px 12px;border-radius:14px;background:#1e1b26;border:1px solid #3a3447;font-size:14px;font-weight:600">{{pMsg}}</div></sc-if>
+      <div style="margin-top:12px"><button class="press btn" onClick="{{savePass}}" style="height:46px;font-size:15px">حفظ كلمة المرور</button></div>
     </div>
     <button class="press" onClick="{{toastEdit}}" style="display:flex;align-items:center;gap:10px;margin:18px 4px;color:var(--tx);font-size:15px;font-weight:700;padding:6px 2px">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z M13.5 6.5l4 4"></path></svg>
@@ -1428,6 +1480,7 @@ input[type=file]{display:none}
 </template>
 
 <script>
+/* ======== i18n.js ======== */
 /* i18n.js — الترجمة الإنجليزية. اللغة تُحفظ في localStorage باسم alliiup_lang.
    لإضافة/تعديل ترجمة: عدّل القاموس EN أدناه (المفتاح = النص العربي كما هو في الواجهة). */
 (function () {
@@ -2001,7 +2054,46 @@ input[type=file]{display:none}
 "الحسابات المسجّلة": "Registered accounts",
 "سجّل في": "Registered on",
 "تم التبديل إلى العربية": "Switched to Arabic",
-"تم التبديل إلى الإنجليزية": "Switched to English"
+"تم التبديل إلى الإنجليزية": "Switched to English",
+"استعادة كلمة المرور": "Reset password",
+"اكتب بريدك الإلكتروني وسنرسل لك كوداً مكوّناً من 6 أرقام.": "Enter your email and we will send you a 6-digit code.",
+"إرسال الكود": "Send code",
+"كود التحقق": "Verification code",
+"6 أرقام": "6 digits",
+"إذا كان البريد مسجّلاً فقد أرسلنا إليه الكود. الكود صالح 10 دقائق.": "If the email is registered, we sent the code to it. The code is valid for 10 minutes.",
+"كلمة المرور الجديدة": "New password",
+"إعادة إرسال الكود": "Resend code",
+"العودة لتسجيل الدخول": "Back to sign in",
+"بريد تجريبي (وضع العرض)": "Demo email (preview mode)",
+"في النسخة الحقيقية يصل هذا الكود إلى بريد الزبون. اربط خدمة البريد من ملف config.js.": "In the live version this code goes to the customer's inbox. Connect your email service in config.js.",
+"تعذّر إرسال البريد، حاول لاحقاً": "Could not send the email, try again later",
+"انتظر 30 ثانية قبل طلب كود جديد": "Wait 30 seconds before requesting a new code",
+"اطلب كوداً أولاً": "Request a code first",
+"اكتب الكود المكوّن من 6 أرقام": "Enter the 6-digit code",
+"الكود غير صحيح": "The code is incorrect",
+"انتهت صلاحية الكود أو المحاولات، اطلب كوداً جديداً": "The code expired or attempts ran out, request a new code",
+"تم تغيير كلمة المرور، سجّل الدخول بكلمتك الجديدة": "Password changed, sign in with your new password",
+"تم تغيير كلمة مرور حسابك بعد استعادتها بالكود.": "Your account password was changed after recovery by code.",
+"تحقق من بريدك الإلكتروني": "Check your email",
+"الحساب والأمان": "Account & security",
+"تغيير البريد الإلكتروني": "Change email",
+"البريد الجديد": "New email",
+"تعديل الحساب": "Edit account",
+"إغلاق التعديل": "Close editing",
+"بريد جديد للحساب": "New email for the account",
+"كلمة مرور جديدة للحساب (6 أحرف على الأقل)": "New password for the account (at least 6 characters)",
+"توليد": "Generate",
+"حفظ البريد": "Save email",
+"تم تغيير بريد الحساب": "Account email changed",
+"تم تغيير كلمة مرور الحساب": "Account password changed",
+"تغيير الحساب للمدير فقط": "Only the admin can edit accounts",
+"هذا هو بريده الحالي": "This is already its email",
+"غيّرت الإدارة كلمة مرور حسابك. إن لم تطلب ذلك تواصل مع الدعم.": "The admin changed your account password. If you did not ask for this, contact support.",
+"غيّرت الإدارة بريد حسابك إلى": "The admin changed your account email to",
+"لحماية حسابك، لا يمكن استعادة كلمة المرور من هنا. تواصل مع الدعم الفني على واتساب، وبعد التحقق من هويتك تضع الإدارة لك كلمة مرور جديدة.": "To protect your account, the password cannot be recovered here. Contact technical support on WhatsApp, and after verifying your identity the admin will set you a new password.",
+"بريدك الإلكتروني (يُضاف إلى رسالتك)": "Your email (added to your message)",
+"تواصل مع الدعم عبر واتساب": "Contact support on WhatsApp",
+"لم يُضبط رقم واتساب الدعم بعد": "Support WhatsApp number is not set yet"
 };
   var KEY = 'alliiup_lang';
   var AR = '\u0600-\u06FF';
@@ -2049,6 +2141,7 @@ input[type=file]{display:none}
 
 </script>
 <script>
+/* ======== dc-lite.js ======== */
 /* dc-lite.js — runtime صغير مستقل (بدون أي مكتبات).
    يقرأ القالب من <template id="tpl">، ويعالج:
    <sc-if value="{{x}}"> ، <sc-for list="{{xs}}" as="x"> ، {{a.b}} ، onClick/onInput="{{fn}}"
@@ -2183,11 +2276,19 @@ input[type=file]{display:none}
 })();
 
 </script>
-<!-- Firebase compat SDK: the app uses the official Firebase Authentication and Firestore SDKs. -->
+<script>
+/* ======== config.js ======== */
+/* config.js — إعدادات الموقع
+   whatsapp: رقم واتساب الدعم الفني بصيغة دولية بدون + أو أصفار، مثال السودان: '2499XXXXXXXX'
+   (يفتح زر «تواصل مع الدعم عبر واتساب» في شاشة «نسيت كلمة المرور؟» محادثة مع هذا الرقم). */
+window.ALLIIUP = {
+  whatsapp: ''
+};
+
+</script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-functions-compat.js"></script>
 <script>
 const firebaseConfig = {
   apiKey: "AIzaSyBcvNKPFIZANGNr976AZbfaksk4oAIzj7g",
@@ -2198,31 +2299,12 @@ const firebaseConfig = {
   appId: "1:969846070887:web:42101c8ebee453b7e93ec2",
   measurementId: "G-3V9N363C53"
 };
-firebase.initializeApp(firebaseConfig);
-window.firebaseAuth = firebase.auth();
-window.firebaseDb = firebase.firestore();
-window.firebaseAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(console.error);
-
-// Shared visitor counter. One increment per browser tab load.
-(async function countVisit() {
-  const el = document.getElementById('visitor-counter');
-  try {
-    const ref = window.firebaseDb.collection('siteStats').doc('visitors');
-    await window.firebaseDb.runTransaction(async tx => {
-      const snap = await tx.get(ref);
-      const current = snap.exists ? Number(snap.data().count || 0) : 0;
-      tx.set(ref, { count: current + 1, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge:true });
-    });
-    const snap = await ref.get();
-    const counter = document.getElementById('visitor-counter');
-    if (counter) counter.textContent = 'الزوار: ' + Number(snap.data().count || 0).toLocaleString('en-US');
-  } catch (e) {
-    console.error('Visitor counter:', e);
-    if (el) el.textContent = 'عداد الزوار غير متاح حالياً';
-  }
-})();
+if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+window.fbAuth = firebase.auth();
+window.fbDb = firebase.firestore();
 </script>
 <script>
+/* ======== app.js ======== */
 /* منطق التطبيق والبيانات التجريبية — عدّل هنا الأسماء والأسعار والأرقام والروابط. */
 const ICON = {
   home: "M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z",
@@ -2332,6 +2414,7 @@ const STORE_KEY = 'alliiup_data_v2', SAVED_KEY = 'alliiup_saved';
 const lsGet = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
 const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 const lsDel = (k) => { try { localStorage.removeItem(k); } catch (e) {} };
+const genPass = () => { const ch = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789'; let o = ''; for (let i = 0; i < 9; i++) o += ch[Math.floor(Math.random() * ch.length)]; return o; };
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const GUEST = { email:'', name:'ضيف', role:'customer', job:null, balance:0, deposited:0, items:[], notifs:[], verified:false, vpending:false, vinfo:null, wid:'', ref:'' };
 
@@ -2348,7 +2431,7 @@ class Component extends DCLogic {
       svcs: saved.svcs || SERVICES.map((x) => Object.assign({ active:true, needVerify: x.id === 'usdt' || x.id === 'sona', packs: PACKS.map((p) => p.slice()) }, x)),
       mcfg: saved.mcfg || METHODS_DEFAULT.map((m) => Object.assign({}, m)),
       /* login */
-      authMode:'login', fName:'', fEmail:'', fPass:'', fPass2:'', remember: !!rem, authShake:false,
+      authMode:'login', fName:'', fEmail:'', fPass:'', fPass2:'', remember:true, authShake:false, pEmPass:'', acctOpen:null, aeEmail:'', aePass:'',
       showPw:false, logging:false,
       /* customer */
       hideBal:false, unreadAtOpen:[], viewImg:null,
@@ -2362,45 +2445,15 @@ class Component extends DCLogic {
       atab:'req', rtab:'dep', sfilter:'all', newProd:'', ncat:'games', aEdit:null, tOpen:null,
       pEmail:'', pOld:'', pNew:'', pNew2:'', pMsg:'', confirmReset:false
     };
-    // Firebase Auth restores the session automatically; passwords are never stored in localStorage.
-    if (window.firebaseAuth) {
-      window.firebaseAuth.onAuthStateChanged(async (fbUser) => {
-        if (!fbUser) return;
-        try {
-          let tokenResult = await fbUser.getIdTokenResult(true);
-          const isOwnerEmail = (fbUser.email || '').toLowerCase() === 'alistor025@gmail.com';
-          // First-time admin bootstrap: the deployed callable validates the verified owner email server-side.
-          if (isOwnerEmail && fbUser.emailVerified === true && tokenResult.claims.admin !== true) {
-            try {
-              await firebase.functions().httpsCallable('claimAliStoreAdmin')({});
-              await fbUser.getIdToken(true);
-              tokenResult = await fbUser.getIdTokenResult(true);
-            } catch (claimError) {
-              console.warn('Admin claim bootstrap is not deployed or was denied:', claimError);
-            }
-          }
-          const isApprovedAdmin = isOwnerEmail && fbUser.emailVerified === true && tokenResult.claims.admin === true;
-          const snap = await window.firebaseDb.collection('users').doc(fbUser.uid).get();
-          const profile = snap.exists ? snap.data() : {};
-          const u = mkUser({ uid:fbUser.uid, email:fbUser.email || '', name:profile.name || fbUser.displayName || 'مستخدم',
-            role:isApprovedAdmin ? 'admin' : (profile.role === 'staff' ? 'staff' : 'customer'),
-            job:profile.job || null, banned:!!profile.banned, verified:!!profile.verified,
-            balance:Number(profile.balance || 0), deposited:Number(profile.deposited || 0),
-            items:profile.items || [], notifs:profile.notifs || [], wid:profile.wid || '', ref:profile.ref || '' }, 0);
-          if (u.banned) { await window.firebaseAuth.signOut(); this.authFail('هذا الحساب موقوف. تواصل مع الدعم الفني.'); return; }
-          this.state.users = [u];
-          this.enter(u);
-        } catch (err) { console.error(err); this.authFail('تعذر تحميل ملف الحساب من Firebase'); }
-      });
-    }
+    // Firebase Auth handles persistent sessions; local demo login is disabled.
   }
   componentWillUnmount() { this.timers.forEach(clearTimeout); }
   later(fn, ms) { this.timers.push(setTimeout(fn, ms)); }
   setState(p) {
     super.setState(p);
-    if (p && (p.reqs || p.tickets || p.svcs || p.mcfg)) {
+    if (p && (p.users || p.reqs || p.tickets || p.svcs || p.mcfg)) {
       clearTimeout(this.saveT);
-      this.saveT = setTimeout(() => lsSet(STORE_KEY, { reqs:this.state.reqs, tickets:this.state.tickets, svcs:this.state.svcs, mcfg:this.state.mcfg }), 250);
+      this.saveT = setTimeout(() => lsSet(STORE_KEY, { users:this.state.users, reqs:this.state.reqs, tickets:this.state.tickets, svcs:this.state.svcs, mcfg:this.state.mcfg }), 250);
     }
   }
   fmt(n) { return Number(n).toLocaleString('en-US'); }
@@ -2418,7 +2471,13 @@ class Component extends DCLogic {
   tryCopy(text) { try { navigator.clipboard && navigator.clipboard.writeText(text); } catch (e) {} }
   flash(key) { this.setState({ copied:key }); this.later(() => this.setState({ copied:0 }), 1800); }
   cu() { const s = this.state, u = s.users.find((x) => x.email === s.cur) || GUEST; return u.role === 'admin' && !u.verified ? Object.assign({}, u, { verified:true }) : u; }
-  patchUser(email, fn) { this.setState({ users: this.state.users.map((u) => u.email === email ? Object.assign({}, u, typeof fn === 'function' ? fn(u) : fn) : u) }); }
+  patchUser(email, fn) {
+    const current=this.state.users.find(u=>u.email===email)||{};
+    const next=Object.assign({},current,typeof fn==='function'?fn(current):fn);
+    this.setState({users:this.state.users.map(u=>u.email===email?next:u)});
+    const au=fbAuth.currentUser;
+    if(au&&au.email===email){const safe=Object.assign({},next);delete safe.pass;delete safe.uid;fbDb.collection('users').doc(au.uid).set(safe,{merge:true}).catch(e=>console.warn('Profile sync failed',e));}
+  }
   notify(email, text) {
     const n = { id:'n' + Date.now() + Math.random().toString(16).slice(2, 6), text, date:stamp(new Date()), read:false };
     this.patchUser(email, (u) => ({ notifs:[n].concat(u.notifs || []) }));
@@ -2471,53 +2530,65 @@ class Component extends DCLogic {
     if (!EMAIL_RE.test(email)) return this.authFail('اكتب بريداً إلكترونياً صحيحاً');
     if (!s.fPass) return this.authFail('اكتب كلمة المرور');
     this.setState({ logging:true });
-    try { await window.firebaseAuth.signInWithEmailAndPassword(email, s.fPass); }
-    catch (err) {
-      this.setState({ logging:false });
-      const msg = err.code === 'auth/user-not-found' || err.code === 'auth/invalid-credential'
-        ? 'هذا البريد غير مسجل أو كلمة المرور غير صحيحة. أنشئ حساباً أولاً.'
-        : err.code === 'auth/too-many-requests' ? 'محاولات كثيرة. حاول لاحقاً.' : 'تعذر تسجيل الدخول. تحقق من البريد وكلمة المرور.';
-      this.authFail(msg);
+    try {
+      await fbAuth.setPersistence(s.remember ? firebase.auth.Auth.Persistence.LOCAL : firebase.auth.Auth.Persistence.SESSION);
+      const credential = await fbAuth.signInWithEmailAndPassword(email, s.fPass);
+      const snap = await fbDb.collection('users').doc(credential.user.uid).get();
+      if (!snap.exists) { await fbAuth.signOut(); this.setState({logging:false}); return this.authFail('هذا الحساب غير مكتمل. أنشئ حساباً من الموقع أولاً.'); }
+      if (!credential.user.emailVerified) {
+        await fbAuth.signOut();
+        this.setState({logging:false});
+        return this.authFail('يجب تأكيد بريدك الإلكتروني من رسالة Firebase قبل تسجيل الدخول.');
+      }
+      const u = Object.assign({ email, name:credential.user.displayName || email.split('@')[0], role:'customer', banned:false, balance:0, deposited:0, items:[], notifs:[], verified:false, vpending:false, job:null, wid:'ALU-'+credential.user.uid.slice(0,8).toUpperCase(), ref:'ALLIIUP-'+credential.user.uid.slice(0,8).toUpperCase() }, snap.data());
+      if (u.banned) { await fbAuth.signOut(); this.setState({logging:false}); return this.authFail('تم حظر هذا الحساب. تواصل مع الدعم الفني.'); }
+      if (u.role === 'admin') {
+        const all = await fbDb.collection('users').get();
+        this.setState({users:all.docs.map(d => Object.assign({uid:d.id},d.data()))});
+      } else this.setState({users:[u]});
+      this.enter(u);
+    } catch(e) {
+      this.setState({logging:false});
+      const c=e && e.code;
+      this.authFail(c==='auth/user-not-found'||c==='auth/wrong-password'||c==='auth/invalid-credential'?'البريد أو كلمة المرور غير صحيحة':c==='auth/too-many-requests'?'محاولات كثيرة. حاول لاحقاً':'تعذر تسجيل الدخول. تحقق من إعدادات Firebase والإنترنت.');
     }
   }
   enter(u) {
     const staff = u.role === 'admin' || u.role === 'staff';
     this.uid = '';
     this.setState({ logging:false, cur:u.email, screen: staff ? 'admin' : 'main', tab:'home', sub:null, sheet:null,
-      atab: this.firstTab(u), rtab: this.firstChip(u), pEmail:u.email, pOld:'', pNew:'', pNew2:'', pMsg:'', confirmReset:false, dstep:0 });
+      atab: this.firstTab(u), rtab: this.firstChip(u), pEmail:u.email, pOld:'', pNew:'', pNew2:'', pEmPass:'', acctOpen:null, pMsg:'', confirmReset:false, dstep:0 });
   }
   async doSignup() {
-    const s = this.state;
-    if (s.logging) return;
-    const name = s.fName.trim(), email = s.fEmail.trim().toLowerCase();
-    if (name.length < 2) return this.authFail('اكتب اسمك الكامل');
-    if (!EMAIL_RE.test(email)) return this.authFail('اكتب بريداً إلكترونياً صحيحاً');
-    if (s.fPass.length < 6) return this.authFail('كلمة المرور يجب ألا تقل عن 6 أحرف');
-    if (s.fPass !== s.fPass2) return this.authFail('كلمتا المرور غير متطابقتين');
-    this.setState({ logging:true });
-    try {
-      const credential = await window.firebaseAuth.createUserWithEmailAndPassword(email, s.fPass);
-      await credential.user.updateProfile({ displayName:name });
-      const welcome = [{ id:'n' + Date.now(), text:'أهلاً بك في Alliiup! ابدأ باستخدام خدمات المتجر.', date:stamp(new Date()), read:false }];
-      await window.firebaseDb.collection('users').doc(credential.user.uid).set({
-        uid:credential.user.uid, email, name, role:'customer', job:null, banned:false, verified:false,
-        balance:0, deposited:0, items:[], notifs:welcome, createdAt:firebase.firestore.FieldValue.serverTimestamp()
-      });
-      const u = mkUser({ uid:credential.user.uid, email, name, role:'customer', notifs:welcome }, 0);
-      this.state.users = [u]; this.enter(u); this.say('تم إنشاء حسابك بنجاح');
-    } catch (err) {
-      this.setState({ logging:false });
-      const msg = err.code === 'auth/email-already-in-use' ? 'هذا البريد مسجل بالفعل، سجّل الدخول.'
-        : err.code === 'auth/weak-password' ? 'كلمة المرور ضعيفة. استخدم 6 أحرف على الأقل.'
-        : 'تعذر إنشاء الحساب. تحقق من إعدادات Firebase وحاول مجدداً.';
-      this.authFail(msg);
+    const s=this.state;
+    if(s.logging)return;
+    const name=s.fName.trim(), email=s.fEmail.trim().toLowerCase();
+    if(name.length<2)return this.authFail('اكتب اسمك الكامل');
+    if(!EMAIL_RE.test(email))return this.authFail('اكتب بريداً إلكترونياً صحيحاً');
+    if(s.fPass.length<6)return this.authFail('كلمة المرور يجب ألا تقل عن 6 أحرف');
+    if(s.fPass!==s.fPass2)return this.authFail('كلمتا المرور غير متطابقتين');
+    this.setState({logging:true});
+    try{
+      await fbAuth.setPersistence(s.remember?firebase.auth.Auth.Persistence.LOCAL:firebase.auth.Auth.Persistence.SESSION);
+      const cred=await fbAuth.createUserWithEmailAndPassword(email,s.fPass);
+      await cred.user.updateProfile({displayName:name});
+      const u=mkUser({email,name,role:'customer',notifs:[{id:'n'+Date.now(),text:'أهلاً بك في Alliiup! ابدأ باستخدام الخدمات المتاحة.',date:stamp(new Date()),read:false}]},0);
+      delete u.pass;
+      await fbDb.collection('users').doc(cred.user.uid).set(u);
+      await cred.user.sendEmailVerification();
+      await fbAuth.signOut();
+      this.setState({logging:false,authMode:'login',fPass:'',fPass2:''});
+      this.say('أنشأنا حسابك. افتح رسالة التحقق في بريدك الإلكتروني ثم سجّل الدخول.');
+    }catch(e){
+      this.setState({logging:false});
+      const c=e&&e.code;
+      this.authFail(c==='auth/email-already-in-use'?'هذا البريد مسجّل من قبل، سجّل الدخول':c==='auth/weak-password'?'كلمة المرور ضعيفة':'تعذر إنشاء الحساب. تحقق من إعدادات Firebase والإنترنت.');
     }
   }
   async logout() {
-    try { await window.firebaseAuth.signOut(); } catch (err) { console.error(err); }
-    this.uid = '';
-    this.setState({ screen:'login', cur:null, users:[], sub:null, sheet:null, tab:'home', authMode:'login',
-      fPass:'', fEmail:'', remember:false, fPass2:'', fName:'', showPw:false });
+    try{await fbAuth.signOut();}catch(e){}
+    this.uid='';
+    this.setState({screen:'login',cur:null,sub:null,sheet:null,tab:'home',authMode:'login',fPass:'',fEmail:'',remember:true,fPass2:'',fName:'',showPw:false});
   }
 
   /* ---------- deposits / verification / orders (customer side) ---------- */
@@ -2609,9 +2680,43 @@ class Component extends DCLogic {
     const me = this.cu();
     this.setState({ tickets: this.state.tickets.map((t) => t.id === id ? Object.assign({}, t, { status, msgs:t.msgs.concat([{ from, name: from === 'staff' ? me.name : t.user, text, date:stamp(new Date()) }]) }) : t) });
   }
+  /* ---------- نسيت كلمة المرور: التواصل مع الدعم على واتساب ---------- */
+  startForgot() { this.setState({ authMode:'forgot' }); }
+  openWhatsApp() {
+    const num = String((window.ALLIIUP && window.ALLIIUP.whatsapp) || '').replace(/\D/g, '');
+    if (!num) return this.say('لم يُضبط رقم واتساب الدعم بعد');
+    const email = this.state.fEmail.trim();
+    const msg = 'مرحباً، نسيت كلمة المرور لحسابي في Alliiup.' + (email ? '\nالبريد: ' + email : '');
+    window.open('https://wa.me/' + num + '?text=' + encodeURIComponent(msg), '_blank', 'noopener');
+  }
+  /* ---------- تعديل الحساب بواسطة المدير ---------- */
+  adminSetEmail(old) {
+    const s = this.state, nw = s.aeEmail.trim().toLowerCase();
+    if (this.cu().role !== 'admin') return this.say('تغيير الحساب للمدير فقط');
+    if (!EMAIL_RE.test(nw)) return this.say('اكتب بريداً صحيحاً');
+    if (nw === old) return this.say('هذا هو بريده الحالي');
+    if (s.users.some((x) => x.email === nw)) return this.say('هذا البريد مستخدم لحساب آخر');
+    this.setState({
+      users: s.users.map((x) => x.email === old ? Object.assign({}, x, { email:nw, notifs:[{ id:'n' + Date.now(), text:'غيّرت الإدارة بريد حسابك إلى ' + nw, date:stamp(new Date()), read:false }].concat(x.notifs || []) }) : x),
+      reqs: s.reqs.map((x) => x.email === old ? Object.assign({}, x, { email:nw }) : x),
+      tickets: s.tickets.map((x) => x.email === old ? Object.assign({}, x, { email:nw }) : x),
+      acctOpen:nw, aeEmail:nw
+    });
+    const rem = lsGet(SAVED_KEY); if (rem && rem.email === old) lsSet(SAVED_KEY, { email:nw });
+    this.say('تم تغيير بريد الحساب');
+  }
+  adminSetPass(email) {
+    const s = this.state;
+    if (this.cu().role !== 'admin') return this.say('تغيير الحساب للمدير فقط');
+    if (s.aePass.length < 6) return this.say('كلمة المرور يجب ألا تقل عن 6 أحرف');
+    this.patchUser(email, (u) => ({ pass:s.aePass, notifs:[{ id:'n' + Date.now(), text:'غيّرت الإدارة كلمة مرور حسابك. إن لم تطلب ذلك تواصل مع الدعم.', date:stamp(new Date()), read:false }].concat(u.notifs || []) }));
+    this.setState({ aePass:'' });
+    this.say('تم تغيير كلمة مرور الحساب');
+  }
   saveEmail() {
     const s = this.state, me = this.cu(), nw = s.pEmail.trim().toLowerCase();
     if (!EMAIL_RE.test(nw)) return this.setState({ pMsg:'اكتب بريداً صحيحاً' });
+    if (s.pEmPass !== me.pass) return this.setState({ pMsg:'كلمة المرور الحالية غير صحيحة' });
     if (nw === me.email) return this.setState({ pMsg:'هذا هو بريدك الحالي' });
     if (s.users.some((x) => x.email === nw)) return this.setState({ pMsg:'هذا البريد مستخدم لحساب آخر' });
     const old = me.email;
@@ -2619,7 +2724,7 @@ class Component extends DCLogic {
       users: s.users.map((x) => x.email === old ? Object.assign({}, x, { email:nw }) : x),
       reqs: s.reqs.map((x) => x.email === old ? Object.assign({}, x, { email:nw }) : x),
       tickets: s.tickets.map((x) => x.email === old ? Object.assign({}, x, { email:nw }) : x),
-      cur:nw, pMsg:'تم تغيير البريد إلى ' + nw
+      cur:nw, pEmPass:'', pMsg:'تم تغيير البريد إلى ' + nw
     });
     const rem = lsGet(SAVED_KEY); if (rem && rem.email === old) lsSet(SAVED_KEY, { email:nw });
     this.say('تم تغيير البريد الإلكتروني');
@@ -2841,10 +2946,18 @@ class Component extends DCLogic {
     /* ---- team ---- */
     const jobChips = (email, cur) => JOBS.map((j) => ({ label:j[1], cls: cur === j[0] ? 'on' : '', tap:() => this.setJob(email, j[0]) }));
     const staffRows = s.users.filter((x) => x.role === 'staff').map((x, i) => ({
-      name:x.name, email:x.email, jobLabel:jobName(x.job), delay:i*50, chips:jobChips(x.email, x.job), fire:() => this.fire(x.email), banned:!!x.banned, ban:() => this.askBan(x.email), banLabel: x.banned ? 'رفع الحظر' : (s.banAsk === x.email ? 'تأكيد الحظر؟' : 'حظر الحساب'), banBg: x.banned ? '#1f3a2a' : '#3a1c20', banFg: x.banned ? '#7fdc98' : '#ff8a8a',
+      name:x.name, email:x.email, jobLabel:jobName(x.job), delay:i*50, acctRows: s.acctOpen === x.email ? '1fr' : '0fr', acctBtn: s.acctOpen === x.email ? 'إغلاق التعديل' : 'تعديل الحساب',
+      acctToggle:() => this.setState({ acctOpen: s.acctOpen === x.email ? null : x.email, aeEmail:x.email, aePass:'' }),
+      aeEmail: s.aeEmail, aePass: s.aePass, onAeEmail:(e) => this.setState({ aeEmail:e.target.value }), onAePass:(e) => this.setState({ aePass:e.target.value }),
+      genPass:() => this.setState({ aePass:genPass() }), saveAeEmail:() => this.adminSetEmail(x.email), saveAePass:() => this.adminSetPass(x.email),
+       chips:jobChips(x.email, x.job), fire:() => this.fire(x.email), banned:!!x.banned, ban:() => this.askBan(x.email), banLabel: x.banned ? 'رفع الحظر' : (s.banAsk === x.email ? 'تأكيد الحظر؟' : 'حظر الحساب'), banBg: x.banned ? '#1f3a2a' : '#3a1c20', banFg: x.banned ? '#7fdc98' : '#ff8a8a',
       rows: s.tOpen === x.email ? '1fr' : '0fr', toggle:() => this.setState({ tOpen: s.tOpen === x.email ? null : x.email }), btn: s.tOpen === x.email ? 'تم' : 'تغيير الوظيفة' }));
     const regRows = s.users.filter((x) => x.role === 'customer').map((x, i) => ({
-      name:x.name, email:x.email, date:x.date, verified:x.verified, banned:!!x.banned, ban:() => this.askBan(x.email), banLabel: x.banned ? 'رفع الحظر' : (s.banAsk === x.email ? 'تأكيد الحظر؟' : 'حظر الحساب'), banBg: x.banned ? '#1f3a2a' : '#3a1c20', banFg: x.banned ? '#7fdc98' : '#ff8a8a', delay:Math.min(i, 10)*40, chips:jobChips(x.email, null),
+      name:x.name, email:x.email, date:x.date, verified:x.verified, acctRows: s.acctOpen === x.email ? '1fr' : '0fr', acctBtn: s.acctOpen === x.email ? 'إغلاق التعديل' : 'تعديل الحساب',
+      acctToggle:() => this.setState({ acctOpen: s.acctOpen === x.email ? null : x.email, aeEmail:x.email, aePass:'' }),
+      aeEmail: s.aeEmail, aePass: s.aePass, onAeEmail:(e) => this.setState({ aeEmail:e.target.value }), onAePass:(e) => this.setState({ aePass:e.target.value }),
+      genPass:() => this.setState({ aePass:genPass() }), saveAeEmail:() => this.adminSetEmail(x.email), saveAePass:() => this.adminSetPass(x.email),
+      banned:!!x.banned, ban:() => this.askBan(x.email), banLabel: x.banned ? 'رفع الحظر' : (s.banAsk === x.email ? 'تأكيد الحظر؟' : 'حظر الحساب'), banBg: x.banned ? '#1f3a2a' : '#3a1c20', banFg: x.banned ? '#7fdc98' : '#ff8a8a', delay:Math.min(i, 10)*40, chips:jobChips(x.email, null),
       rows: s.tOpen === x.email ? '1fr' : '0fr', toggle:() => this.setState({ tOpen: s.tOpen === x.email ? null : x.email }), btn: s.tOpen === x.email ? 'إغلاق' : 'تعيين موظف' }));
 
     return {
@@ -2854,7 +2967,7 @@ class Component extends DCLogic {
 
       /* ---------- login / signup ---------- */
       authLogin: s.authMode === 'login', authSignup: s.authMode === 'signup',
-      authTitle: s.authMode === 'login' ? 'مرحباً بعودتك' : 'إنشاء حساب جديد',
+      authTitle: s.authMode === 'login' ? 'مرحباً بعودتك' : (s.authMode === 'forgot' ? 'استعادة كلمة المرور' : 'إنشاء حساب جديد'),
       authShk: s.authShake ? 'shk' : '',
       fName: s.fName, fEmail: s.fEmail, fPass: s.fPass, fPass2: s.fPass2,
       onFName: (e) => this.setState({ fName:e.target.value }), onFEmail: (e) => this.setState({ fEmail:e.target.value }),
@@ -2867,7 +2980,9 @@ class Component extends DCLogic {
       toastLang: () => this.toggleLang(),
       dir: (window.__getLang && window.__getLang() === 'en') ? 'ltr' : 'rtl',
       langBtn: (window.__getLang && window.__getLang() === 'en') ? 'العربية' : 'English',
-      toastForgot: () => { const email = (this.state.fEmail || '').trim(); const msg = 'مرحباً، أحتاج مساعدة في استعادة حساب Ali Store.' + (email ? ' البريد الإلكتروني: ' + email : ''); window.open('https://wa.me/201557368974?text=' + encodeURIComponent(msg), '_blank', 'noopener'); },
+      toastForgot: () => this.startForgot(),
+      authForgot: s.authMode === 'forgot', authNormal: s.authMode !== 'forgot', openWhatsApp: () => this.openWhatsApp(),
+      backLogin: () => this.setState({ authMode:'login' }),
       toastGoogle: () => this.say('الدخول عبر Google غير متاح في هذا النموذج'),
 
       /* ---------- customer: home ---------- */
@@ -2906,11 +3021,10 @@ class Component extends DCLogic {
       verifySub: u.verified ? 'جميع الخدمات وطرق الإيداع مفتوحة لحسابك' : u.vpending ? 'بانتظار موافقة الإدارة' : 'وثّق حسابك لفتح كل الخدمات وحدود أعلى',
       levelText: u.verified ? 'موثّق' : 'عادي',
       acctRows: mkRows([
-        { label:'الملف الشخصي', d:ICON.user, go:() => this.setState({ sub:'profile' }) },
+        { label:'الملف الشخصي', d:ICON.user, go:() => this.setState({ sub:'profile', pMsg:'', pOld:'', pNew:'', pNew2:'', pEmPass:'', pEmail:u.email }) },
         { label:'الأمان', d:ICON.shield, go:() => this.setState({ sub:'security' }) },
         { label:'مستوى الحساب والحدود', d:ICON.medal, go:() => this.setState({ sub:'limits' }) },
-        { label:'ادعُ أصدقاءك واكسب', d:ICON.gift, go:() => { this.tryCopy(u.ref); this.flash(1); this.say('تم نسخ كود الإحالة، شاركه مع أصدقائك'); } },
-        ...(u.role === 'admin' && u.email === 'alistor025@gmail.com' ? [{ label:'لوحة الإدارة', d:ICON.shield, go:() => this.setState({ screen:'admin', sub:null, sheet:null, atab:'req' }) }] : [])
+        { label:'ادعُ أصدقاءك واكسب', d:ICON.gift, go:() => { this.tryCopy(u.ref); this.flash(1); this.say('تم نسخ كود الإحالة، شاركه مع أصدقائك'); } }
       ]),
       prefRows: mkRows([
         { label:'اللغة', d:ICON.globe, go:() => this.toggleLang() },
@@ -3111,6 +3225,7 @@ class Component extends DCLogic {
       regCount: regRows.length,
 
       pName: u.name, pEmail: s.pEmail, onPEmail: (e) => this.setState({ pEmail:e.target.value, pMsg:'' }), saveEmail: () => this.saveEmail(),
+      pEmPass: s.pEmPass, onPEmPass: (e) => this.setState({ pEmPass:e.target.value, pMsg:'' }),
       pOld: s.pOld, onPOld: (e) => this.setState({ pOld:e.target.value, pMsg:'' }),
       pNew: s.pNew, onPNew: (e) => this.setState({ pNew:e.target.value, pMsg:'' }),
       pNew2: s.pNew2, onPNew2: (e) => this.setState({ pNew2:e.target.value, pMsg:'' }),
@@ -3140,8 +3255,31 @@ class Component extends DCLogic {
 }
 
 window.addEventListener('DOMContentLoaded', () => {
-  const app = new Component();
-  mountApp(app, '#app', '#tpl');
+  const app=new Component();
+  mountApp(app,'#app','#tpl');
+  fbAuth.onAuthStateChanged(async user=>{
+    if(!user||!user.emailVerified||app.state.screen!=='login')return;
+    try{
+      const snap=await fbDb.collection('users').doc(user.uid).get();
+      if(!snap.exists)return;
+      const profile=Object.assign({email:user.email,name:user.displayName||user.email.split('@')[0],role:'customer',banned:false,balance:0,deposited:0,items:[],notifs:[],verified:false,vpending:false,job:null,wid:'ALU-'+user.uid.slice(0,8).toUpperCase(),ref:'ALLIIUP-'+user.uid.slice(0,8).toUpperCase()},snap.data());
+      if(profile.banned){await fbAuth.signOut();return;}
+      if(profile.role==='admin'){const all=await fbDb.collection('users').get();app.setState({users:all.docs.map(d=>Object.assign({uid:d.id},d.data()))});}
+      else app.setState({users:[profile]});
+      app.enter(profile);
+    }catch(e){console.warn('Firebase session restore failed',e);}
+  });
+  const el=document.getElementById('visitorCount'), ref=fbDb.collection('siteStats').doc('visitors');
+  (async()=>{
+    try{
+      if(!sessionStorage.getItem('alliiup_visitor_counted')){
+        await fbDb.runTransaction(async tx=>{const snap=await tx.get(ref);const n=snap.exists?Number(snap.data().count||0):0;tx.set(ref,{count:n+1,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});});
+        sessionStorage.setItem('alliiup_visitor_counted','1');
+      }
+      const snap=await ref.get();if(snap.exists&&el)el.textContent=Number(snap.data().count||0).toLocaleString('en-US');
+      ref.onSnapshot(s=>{if(s.exists&&el)el.textContent=Number(s.data().count||0).toLocaleString('en-US');});
+    }catch(e){if(el)el.textContent='—';console.warn('Visitor counter: check Firestore Rules',e);}
+  })();
 });
 
 </script>
