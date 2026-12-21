@@ -3,14 +3,156 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <title>Alliiup</title>
-  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <title>Ali Store | Alliiup</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 48 48%22%3E%3Crect width=%2248%22 height=%2248%22 rx=%2212%22 fill=%22%236d28d9%22/%3E%3Cpath d=%22M9 38 24 8l15 30M16 29h16%22 stroke=%22white%22 stroke-width=%226%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3C/svg%3E">
+  <style>
+body{margin:0;background:#0e0e12}
+*{box-sizing:border-box}
+[data-acc="violet"]{--ac:#9b30d9;--ac2:#b13be0;--tx:#cf8bff;--bg1:#2a1a44}
+[data-acc="blue"]{--ac:#2457e6;--ac2:#2f67f5;--tx:#8fb2ff;--bg1:#14264a}
+[data-acc="teal"]{--ac:#0b7f70;--ac2:#0c8575;--tx:#5fe0cb;--bg1:#0f3a35}
+[data-acc="amber"]{--ac:#bf5400;--ac2:#d36300;--tx:#ffa85c;--bg1:#3d2410}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;text-align:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+input{font:inherit;color:inherit}
+.scroll{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+
+/* ---------- press feedback: scale + ripple on every tappable ---------- */
+.press{position:relative;overflow:hidden;transition:transform .22s cubic-bezier(.3,1.6,.5,1),filter .2s,background .3s,border-color .3s}
+.press:hover{filter:brightness(1.12)}
+.press:active{transform:scale(.94);filter:brightness(1.2)}
+.press::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.30) 0,rgba(255,255,255,0) 62%);transform:scale(.2);opacity:0;transition:transform .55s ease-out,opacity .55s ease-out}
+.press:active::after{transform:scale(1.25);opacity:1;transition:transform .3s ease-out,opacity .12s}
+.press:focus-visible,input:focus-visible{outline:2px solid var(--tx);outline-offset:2px}
+.lift:hover{transform:translateY(-3px)}
+.lift:active{transform:scale(.94)}
+
+/* ---------- reusable ---------- */
+.card{background:#1a1a21;border:1px solid #2b2b35;border-radius:24px}
+.btn{height:54px;border-radius:27px;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;font-weight:700;font-size:17px;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;box-shadow:0 10px 26px color-mix(in srgb,var(--ac) 38%,transparent)}
+.btn2{height:54px;border-radius:27px;border:1.5px solid #3a3a47;background:#17171d;color:#f3f3f7;font-weight:600;font-size:16px;display:flex;align-items:center;justify-content:center;gap:10px;width:100%}
+.field{display:flex;align-items:center;gap:12px;height:54px;border-radius:18px;background:#26262e;border:1.5px solid #34343f;padding:0 16px;transition:border-color .25s,box-shadow .25s,transform .25s}
+.field:focus-within{border-color:var(--ac2);box-shadow:0 0 0 4px color-mix(in srgb,var(--ac) 28%,transparent);transform:translateY(-1px)}
+.field input{flex:1;min-width:0;background:none;border:0;outline:none;font-size:15px;color:#f3f3f7}
+.field input::placeholder{color:#9a9aa8}
+.ico{display:flex;align-items:center;justify-content:center;border-radius:50%;color:#fff;flex:none}
+.muted{color:#a8a8b8}
+.spin{width:20px;height:20px;border:3px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite;flex:none}
+.sw{width:52px;height:30px;border-radius:15px;background:#3b3b48;position:relative;flex:none;transition:background .3s}
+.sw .knob{position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .4s cubic-bezier(.3,1.6,.5,1);box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.sw.on{background:#2a8f4a}
+.sw.on .knob{transform:translateX(-22px)}
+.badge{transition:transform .4s cubic-bezier(.3,1.6,.5,1),opacity .3s}
+.badge.off{transform:scale(0);opacity:0}
+.bal{transition:filter .35s,opacity .35s}
+.bal.hid{filter:blur(10px);opacity:.7}
+.chip{height:40px;padding:0 18px;border-radius:20px;border:1.5px solid #34343f;background:#1a1a21;font-weight:600;font-size:14px;display:flex;align-items:center;flex:none}
+.chip.on{background:color-mix(in srgb,var(--ac) 30%,#1a1a21);border-color:var(--ac2);color:#fff}
+.opt{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;border:1.5px solid #34343f;background:#1f1f27;width:100%}
+.opt.on{border-color:var(--ac2);background:color-mix(in srgb,var(--ac) 18%,#1f1f27)}
+.radio{width:24px;height:24px;border-radius:50%;border:2px solid #5a5a68;display:flex;align-items:center;justify-content:center;flex:none;transition:border-color .25s,background .25s}
+.radio svg{transform:scale(0);transition:transform .35s cubic-bezier(.3,1.8,.5,1)}
+.opt.on .radio{border-color:var(--ac2);background:var(--ac)}
+.opt.on .radio svg{transform:scale(1)}
+.row{display:flex;align-items:center;gap:14px;padding:14px 16px;width:100%}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:29px;position:relative;z-index:1;color:#a8a8b8;font-size:12px;font-weight:600}
+.tab svg{transition:transform .45s cubic-bezier(.3,1.7,.5,1)}
+.tab.on{color:var(--tx)}
+.tab.on svg{transform:translateY(-2px) scale(1.14)}
+.tabpill{position:absolute;top:6px;bottom:6px;right:6px;width:calc((100% - 12px)/var(--n,4));border-radius:29px;background:color-mix(in srgb,var(--ac) 24%,#1a1a21);border:1px solid color-mix(in srgb,var(--ac) 45%,transparent);transition:transform .55s cubic-bezier(.3,1.35,.5,1)}
+.cbx{width:28px;height:28px;border-radius:9px;border:2px solid #6a6a7a;display:flex;align-items:center;justify-content:center;flex:none;transition:background .3s,border-color .3s,transform .4s cubic-bezier(.3,1.6,.5,1)}
+.cbx svg{transform:scale(0);transition:transform .35s cubic-bezier(.3,1.8,.5,1)}
+.cbx.on{background:var(--ac);border-color:var(--ac2);transform:scale(1.08)}
+.cbx.on svg{transform:scale(1)}
+.chev{transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
+.expand{display:grid;transition:grid-template-rows .4s cubic-bezier(.3,1,.4,1)}
+.expand>div{min-height:0;overflow:hidden}
+
+/* ---------- sheets / scrim / toast ---------- */
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(3px);z-index:40;opacity:0;visibility:hidden;transition:opacity .35s,visibility 0s .35s}
+.scrim.on{opacity:1;visibility:visible;transition:opacity .35s,visibility 0s}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:50;background:#17171d;border-top:1px solid #34343f;border-radius:32px 32px 0 0;padding:12px 20px 24px;max-height:92%;overflow-y:auto;scrollbar-width:none;visibility:hidden;transform:translateY(104%);transition:transform .5s cubic-bezier(.2,.9,.25,1),visibility 0s .5s}
+.sheet::-webkit-scrollbar{display:none}
+.sheet.open{visibility:visible;transform:none;transition:transform .5s cubic-bezier(.2,.9,.25,1),visibility 0s}
+.toast{position:absolute;left:24px;right:24px;bottom:104px;z-index:80;background:#2a2a35;border:1px solid #4a4a5a;border-radius:20px;padding:14px 18px;font-weight:600;font-size:14px;text-align:center;box-shadow:0 14px 34px rgba(0,0,0,.5);opacity:0;visibility:hidden;transform:translateY(24px) scale(.94);transition:transform .45s cubic-bezier(.3,1.6,.5,1),opacity .3s,visibility 0s .45s}
+.toast.on{opacity:1;visibility:visible;transform:none;transition:transform .45s cubic-bezier(.3,1.6,.5,1),opacity .3s,visibility 0s}
+
+/* ---------- entrance animations ---------- */
+.tabin{animation:fadeUp .55s cubic-bezier(.2,.9,.3,1) backwards}
+.stag{animation:fadeUp .55s cubic-bezier(.2,.9,.3,1) backwards}
+.page{animation:slideIn .5s cubic-bezier(.2,.9,.25,1) backwards}
+.a1{animation:pop .4s cubic-bezier(.3,1.5,.5,1)}
+.a2{animation:pop2 .4s cubic-bezier(.3,1.5,.5,1)}
+.shk{animation:shake .45s}
+.bellb:active svg{animation:swing .6s}
+.float{animation:bob 3.2s ease-in-out infinite}
+.pulse{animation:pulse 2.2s ease-out infinite}
+.orbit{position:absolute;border-radius:50%;border:1px solid rgba(255,255,255,.09);animation:spin 40s linear infinite}
+.orbit.rev{animation-direction:reverse;animation-duration:30s}
+.dot{position:absolute;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;border:2px solid rgba(255,255,255,.9)}
+.spark{position:absolute;width:9px;height:9px;margin:-4px 0 0 -4px;border-radius:50%;opacity:0;animation:burst .95s ease-out .45s backwards}
+.chk{stroke-dasharray:34;animation:draw .6s ease-out .35s backwards}
+.step{animation:pop .5s cubic-bezier(.3,1.5,.5,1) backwards}
+.fillx{transform-origin:right center;animation:fillx .7s ease-out backwards}
+.bar{transform-origin:right center;animation:grow 1.1s cubic-bezier(.2,.9,.3,1) .2s backwards}
+.ringc{transition:stroke-dashoffset .9s ease;animation:ring 1.3s ease-out .15s backwards}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+@keyframes slideIn{from{opacity:0;transform:translateX(-42px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.55);opacity:0}60%{transform:scale(1.12);opacity:1}100%{transform:scale(1);opacity:1}}
+@keyframes pop2{0%{transform:scale(.55);opacity:0}60%{transform:scale(1.12);opacity:1}100%{transform:scale(1);opacity:1}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--ac) 55%,transparent)}70%{box-shadow:0 0 0 16px transparent}100%{box-shadow:0 0 0 0 transparent}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes swing{0%,100%{transform:rotate(0)}20%{transform:rotate(20deg)}40%{transform:rotate(-16deg)}60%{transform:rotate(10deg)}80%{transform:rotate(-5deg)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-10px)}40%{transform:translateX(10px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
+@keyframes draw{from{stroke-dashoffset:34}to{stroke-dashoffset:0}}
+@keyframes ring{from{stroke-dashoffset:339.3}}
+@keyframes grow{from{transform:scaleX(0)}}
+@keyframes fillx{from{transform:scaleX(0)}}
+@keyframes burst{from{opacity:1;transform:translateY(0) scale(.4)}to{opacity:0;transform:translateY(-96px) scale(1)}}
+
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0ms!important;transition-duration:.01ms!important;transition-delay:0ms!important}
+}
+
+/* ===== تخطيط الصفحة المستقلة (خارج المنصة) ===== */
+html,body{height:100%}
+body{display:flex;align-items:center;justify-content:center;background:#050507;min-height:100vh}
+#app{display:contents}
+@media (max-width:430px){
+  body{display:block;background:#0e0e12}
+  [data-acc]{width:100vw!important;height:100vh!important;height:100dvh!important;border-radius:0!important}
+}
+@media (min-width:431px){ [data-acc]{border-radius:34px;box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 0 1px #24242d} }
+
+
+.notrow{display:block;width:100%;padding:12px 14px;border-radius:16px;background:#1e1e26;border:1px solid #2f2f3a;transition:background .3s}
+.notrow.new{background:color-mix(in srgb,var(--ac) 22%,#1e1e26);border-color:var(--ac2)}
+label.btn2{cursor:pointer}
+input[type=file]{display:none}
+
+/* birth-date wheel picker */
+.wheel{position:relative;display:flex;gap:10px;direction:rtl}
+.wband{position:absolute;left:0;right:0;top:calc(50% + 11px);height:44px;transform:translateY(-50%);border-radius:14px;background:color-mix(in srgb,var(--ac) 20%,transparent);border:1.5px solid var(--ac2);pointer-events:none;z-index:0}
+.wcol{position:relative;z-index:1;height:220px;overflow-y:auto;scrollbar-width:none;padding:88px 0;scroll-snap-type:y proximity;border-radius:14px}
+.wcol::-webkit-scrollbar{display:none}
+.wi{display:block;width:100%;height:44px;line-height:44px;text-align:center;font-size:17px;font-weight:600;color:#8d8da0;background:none;border:0;scroll-snap-align:center;cursor:pointer;transition:color .2s,transform .2s,font-size .2s}
+.wi.on{color:var(--tx);font-weight:800;font-size:19px}
+
+/* الوضع الإنجليزي (LTR): اقلب أسهم الرجوع والتنقل */
+[dir="ltr"] svg:has(> path[d="M15 6l-6 6 6 6"]),
+[dir="ltr"] svg:has(> path[d="M9 6l6 6-6 6"]),
+[dir="ltr"] svg:has(> path[d="M9 18l6-6-6-6"]),
+[dir="ltr"] svg:has(> path[d="M15 18l-6-6 6-6"]) { transform: scaleX(-1); }
+[dir="ltr"] [style*="direction:ltr;text-align:right"] { text-align: left !important; }
+
+</style>
 </head>
 <body>
 <div id="app"></div>
+<a href="https://wa.me/201557368974" target="_blank" rel="noopener noreferrer" aria-label="تواصل عبر واتساب"
+   style="position:fixed;z-index:9999;right:14px;bottom:14px;width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#20c763;color:#fff;box-shadow:0 6px 22px #0007;text-decoration:none;font:700 25px Arial">✆</a>
 
 <!-- واجهة التطبيق (القالب). عدّل النصوص والتصميم هنا. -->
 <template id="tpl">
@@ -49,6 +191,7 @@
   <div style="position:absolute;top:350px;left:0;right:0;text-align:center">
     <div style="font-size:36px;font-weight:800;letter-spacing:.5px;line-height:1.2">Alliiup</div>
     <div class="muted" style="font-size:14px;margin-top:2px">ألعابك واشتراكاتك وفواتيرك… من محفظة واحدة</div>
+    <div id="visitor-counter" style="margin-top:10px;font-size:12px;color:#b8b8c8">الزوار: …</div>
   </div>
 
   <div class="tabin" style="position:absolute;left:0;right:0;bottom:0;top:432px;background:#1a1a21;border-radius:34px 34px 0 0;border-top:1px solid #2f2f3a;padding:22px 22px 0;overflow-y:auto;scrollbar-width:none">
@@ -1284,8 +1427,1723 @@
 </div>
 </template>
 
-<script src="i18n.js"></script>
-<script src="dc-lite.js"></script>
-<script src="app.js"></script>
+<script>
+/* i18n.js — الترجمة الإنجليزية. اللغة تُحفظ في localStorage باسم alliiup_lang.
+   لإضافة/تعديل ترجمة: عدّل القاموس EN أدناه (المفتاح = النص العربي كما هو في الواجهة). */
+(function () {
+  'use strict';
+  var EN = {
+"ألعابك واشتراكاتك وفواتيرك… من محفظة واحدة": "Your games, subscriptions and bills… from one wallet",
+"الاسم الكامل": "Full name",
+"البريد الإلكتروني": "Email",
+"كلمة المرور": "Password",
+"نسيت كلمة المرور؟": "Forgot password?",
+"تأكيد كلمة المرور": "Confirm password",
+"حفظ الدخول وكلمة المرور على هذا الجهاز": "Remember sign-in and password on this device",
+"أو": "or",
+"إنشاء حساب جديد": "Create new account",
+"لديّ حساب بالفعل – تسجيل الدخول": "I already have an account – Sign in",
+"الرصيد الحالي": "Current balance",
+"تغذية المحفظة": "Top up wallet",
+"الخدمات المميزة": "Featured services",
+"عرض الكل": "View all",
+"شارك كودك وخلي المكافأة ليك!": "Share your code and keep the reward!",
+"تكسب 1,000 ج.س وصاحبك 500 ج.س": "You earn 1,000 SDG and your friend 500 SDG",
+"الخدمات": "Services",
+"لا توجد خدمات مطابقة": "No matching services",
+"السجل": "History",
+"طلبات الأسبوع الماضي": "Last week's orders",
+"رقم العملية": "Transaction no.",
+"التاريخ": "Date",
+"الحالة": "Status",
+"لا توجد طلبات مطابقة": "No matching orders",
+"رقم المحفظة": "Wallet number",
+"نظام المكافآت والولاء": "Rewards & loyalty",
+"النقاط:": "Points:",
+"إعدادات الحساب": "Account settings",
+"تفضيلات التطبيق": "App preferences",
+"الدعم والمساعدة": "Support & help",
+"تسجيل الخروج": "Sign out",
+"لوحة الإدارة": "Admin panel",
+"المتجر": "Store",
+"لا توجد طلبات.": "No requests.",
+"⚠ الرقم الوطني / رقم الجواز مكرر في حساب آخر. راجع الطلب قبل القبول.": "⚠ This national ID / passport number is duplicated in another account. Review before approving.",
+"لا توجد صور مرفقة (بيانات تجريبية).": "No attached images (demo data).",
+"رفض وحظر الحساب (مستند مزوّر)": "Reject and ban account (forged document)",
+"الدعم الفني": "Technical support",
+"لا توجد تذاكر.": "No tickets.",
+"إرسال الرد": "Send reply",
+"رد وإغلاق": "Reply and close",
+"إغلاق التذكرة بدون رد": "Close ticket without reply",
+"إعادة فتح التذكرة": "Reopen ticket",
+"إدارة المنتجات": "Manage products",
+"إضافة منتج جديد": "Add new product",
+"إضافة المنتج": "Add product",
+"اسم المنتج": "Product name",
+"يتطلب توثيق الحساب": "Requires account verification",
+"الزبون غير الموثّق لا يستطيع طلب هذا المنتج": "Unverified customers cannot order this product",
+"الفئة": "Category",
+"المنتجات الداخلية (الباقات) وأسعارها (ج.س)": "Inner products (packs) and prices (SDG)",
+"+ إضافة منتج داخلي (باقة)": "+ Add inner product (pack)",
+"غيّر اسم أي باقة من خانتها، والسعر بالأزرار (±100 ج.س) أو بالكتابة.": "Rename any pack in its field, and change the price with the buttons (±100 SDG) or by typing.",
+"الفريق والصلاحيات": "Team & permissions",
+"اختر أي حساب مسجّل وعيّنه بوظيفة. كل موظف يرى وظيفته فقط ولا تُفتح له أي ميزة أخرى. لا يوجد حد لعدد الموظفين.": "Pick any registered account and assign a job. Each employee sees only their own job and no other feature is unlocked. There is no limit on the number of employees.",
+"الموظفون الحاليون": "Current employees",
+"لم تعيّن أي موظف بعد.": "No employees assigned yet.",
+"محظور": "Banned",
+"إنهاء التعيين": "End assignment",
+"لا توجد حسابات عملاء.": "No customer accounts.",
+"موثّق": "Verified",
+"اختر الوظيفة:": "Choose the job:",
+"الإعدادات والملف الشخصي": "Settings & profile",
+"حفظ البريد الجديد": "Save new email",
+"تغيير كلمة المرور": "Change password",
+"كلمة المرور الحالية": "Current password",
+"كلمة المرور الجديدة (6 أحرف على الأقل)": "New password (at least 6 characters)",
+"تأكيد كلمة المرور الجديدة": "Confirm new password",
+"حفظ كلمة المرور": "Save password",
+"حسابات استقبال الإيداع": "Deposit receiving accounts",
+"هذه الأرقام تظهر للزبون في خطوة «بيانات الإيداع». عدّلها أو أوقف طريقة أو اجعلها للحسابات الموثّقة فقط.": "These numbers are shown to the customer in the “Deposit details” step. Edit them, disable a method, or make it for verified accounts only.",
+"اسم الطريقة": "Method name",
+"رقم الحساب / المحفظة": "Account / wallet number",
+"اسم صاحب الحساب": "Account holder name",
+"مفعّلة للزبائن": "Enabled for customers",
+"للحسابات الموثّقة فقط": "Verified accounts only",
+"إيصال الإيداع": "Deposit receipt",
+"تم إرسال إشعار الإيداع": "Deposit notice sent",
+"مبلغ الإيداع": "Deposit amount",
+"ج.س": "SDG",
+"تم الإرسال": "Sent",
+"قيد المراجعة": "Under review",
+"أُضيف للمحفظة": "Added to wallet",
+"تفاصيل الإيداع": "Deposit details",
+"بوابة الدفع": "Payment gateway",
+"تاريخ المعاملة": "Transaction date",
+"رسوم الخدمة": "Service fee",
+"إجمالي مبلغ الإيداع": "Total deposit amount",
+"الصافي بعد موافقة المدير": "Net after admin approval",
+"متابعة الطلب": "Track order",
+"العودة للرئيسية": "Back to home",
+"الملف الشخصي": "Profile",
+"كود الإحالة الخاص بك": "Your referral code",
+"تاريخ الانضمام": "Join date",
+"طلب تعديل بياناتك عبر الدعم": "Request to edit your details via support",
+"حذف الحساب نهائياً": "Delete account permanently",
+"الأمان": "Security",
+"مستوى الحماية": "Protection level",
+"الوصول والاسترداد": "Access & recovery",
+"تحديث كلمة المرور الخاصة بك": "Update your password",
+"التحقق بخطوتين (2FA)": "Two-step verification (2FA)",
+"إضافة طبقة حماية إضافية": "Add an extra layer of protection",
+"الأجهزة والنشاط": "Devices & activity",
+"إدارة الأجهزة المتصلة": "Manage connected devices",
+"مراقبة وتسجيل خروج الأجهزة": "Monitor and sign out devices",
+"تنبيهات الدخول الجديد": "New sign-in alerts",
+"إدارة تنبيهات الأمان والإشعارات": "Manage security alerts and notifications",
+"حماية التطبيق": "App protection",
+"قفل التطبيق (بصمة / نقش)": "App lock (fingerprint / pattern)",
+"تسجيل دخول سريع وآمن": "Quick and secure sign-in",
+"مستوى الحساب والحدود": "Account level & limits",
+"مستوى حسابك": "Your account level",
+"الحسابات الموثّقة تحصل على حدود أعلى وخدمات إضافية.": "Verified accounts get higher limits and extra services.",
+"حدود الإيداع": "Deposit limits",
+"الإيداع الواحد": "Single deposit",
+"300,000 ج.س": "300,000 SDG",
+"اليوم والشهر حسب توقيت الجهاز. الطلبات الملغاة والمستردة لا تُحتسب ضمن الحدود.": "Day and month follow the device time. Cancelled and refunded orders do not count toward the limits.",
+"كيف نساعدك؟": "How can we help?",
+"اكتب مشكلتك وسيردّ عليك فريق الدعم هنا، وسيصلك إشعار عند الرد.": "Write your problem and the support team will reply here. You'll get a notification when they reply.",
+"إرسال إلى الدعم": "Send to support",
+"تذاكري": "My tickets",
+"لا توجد تذاكر بعد.": "No tickets yet.",
+"إرسال": "Send",
+"حدود الإيداع لحسابك": "Deposit limits for your account",
+"المتاح لمحفظتك:": "Available for your wallet:",
+"الإيداع الواحد (الأقصى)": "Single deposit (max)",
+"المتبقي اليوم": "Remaining today",
+"أقصى رصيد للمحفظة": "Maximum wallet balance",
+"800,000 ج.س": "800,000 SDG",
+"اختر طريقة الإيداع المناسبة": "Choose a suitable deposit method",
+"ستظهر لك بيانات الإيداع والإثبات المطلوبة لكل طريقة بشكل تلقائي.": "The deposit details and required proof for each method will appear automatically.",
+"إيداع بالجنيه السوداني": "Deposit in Sudanese pounds",
+"كم تريد أن تودع؟": "How much do you want to deposit?",
+"مبالغ مقترحة لك": "Suggested amounts",
+"الحد الأدنى: 1,000 ج.س": "Minimum: 1,000 SDG",
+"رسوم الخدمة (1.5%)": "Service fee (1.5%)",
+"الصافي بعد الموافقة": "Net after approval",
+"المبلغ الذي ستودعه:": "Amount you will deposit:",
+"تعديل": "Edit",
+"أودِع المبلغ في هذا الحساب": "Deposit the amount into this account",
+"تنبيه مهم قبل الإيداع": "Important notice before depositing",
+"• أودِع نفس المبلغ بالضبط:": "• Deposit exactly the same amount:",
+"• احتفظ بصورة إيصال الإيداع لإرفاقها في الخطوة التالية.": "• Keep a photo of the deposit receipt to attach in the next step.",
+"تعليمات الإيداع – اقرأها قبل الإيداع": "Deposit instructions – read before depositing",
+"1. انسخ بيانات الحساب أعلاه بدقة.": "1. Copy the account details above exactly.",
+"2. أودِع المبلغ المطلوب من تطبيق الدفع الخاص بك.": "2. Deposit the required amount from your payment app.",
+"3. صوّر إيصال العملية وتأكد من وضوح الرقم والتاريخ.": "3. Photograph the receipt and make sure the number and date are clear.",
+"4. ارجع إلى هنا وأرفق الصورة لإتمام الطلب.": "4. Come back here and attach the photo to complete the request.",
+"أرسل إشعار الإيداع": "Send deposit notice",
+"اكتب رقم العملية كما يظهر في إيصال البنك/المحفظة، ثم أرفق صورة الإيصال.": "Enter the transaction number as it appears on the bank/wallet receipt, then attach the receipt photo.",
+"اضغط لرفع صورة الإيصال": "Tap to upload the receipt photo",
+"من المعرض أو بالكاميرا · JPG / PNG": "From gallery or camera · JPG / PNG",
+"تم رفع الإيصال": "Receipt uploaded",
+"اضغط الصورة لعرضها": "Tap the image to view it",
+"إزالة": "Remove",
+"أوافق على أنه لن يتم استرداد المبلغ بعد الموافقة على عملية الإيداع وإضافة الرصيد إلى المحفظة.": "I agree that the amount will not be refunded after the deposit is approved and the balance is added to the wallet.",
+"مراجعة طلب الإيداع": "Review deposit request",
+"طريقة الإيداع": "Deposit method",
+"المبلغ": "Amount",
+"الصافي للمحفظة": "Net to wallet",
+"توثيق الحساب": "Account verification",
+"ارتقِ بتجربتك مع Alliiup! وثّق حسابك لفتح جميع طرق الإيداع، والاستفادة من حدود أعلى. استمتع بتجربة أكثر أماناً ومرونة بعد اعتماد التوثيق.": "Level up your Alliiup experience! Verify your account to unlock all deposit methods and enjoy higher limits. Enjoy a safer, more flexible experience once verification is approved.",
+"5,000 ج.س": "5,000 SDG",
+"صالح لمدة سنة": "Valid for one year",
+"ماذا تستفيد؟": "What do you get?",
+"حدود أعلى للإيداع والشراء، ووصول لجميع طرق الإيداع.": "Higher deposit and purchase limits, and access to all deposit methods.",
+"جهّز قبل البدء": "Get ready",
+"مستنداً سارياً (بطاقة قومية أو جواز سفر) وكاميرا الجوال.": "A valid document (national ID or passport) and your phone camera.",
+"كم يستغرق؟": "How long does it take?",
+"حوالي 3 دقائق لإرسال الطلب، ثم نراجعه ونرسل لك إشعاراً بالنتيجة.": "About 3 minutes to submit the request, then we review it and notify you of the result.",
+"سياسة رسوم التوثيق": "Verification fee policy",
+"• تُخصم الرسوم من رصيد محفظتك لحظة إرسال الطلب.": "• The fee is deducted from your wallet balance when the request is submitted.",
+"• تُعاد كاملة بعد يوم من صدور القرار إذا رُفض الطلب لسبب غير مخالفة.": "• It is refunded in full one day after the decision if the request is rejected for a reason other than a violation.",
+"• كل خصم واسترداد يظهر في سجل المحفظة مع التاريخ والمبلغ.": "• Every deduction and refund appears in the wallet history with date and amount.",
+"شروط التوثيق": "Verification terms",
+"الدولة التي أصدرت المستند": "Country that issued the document",
+"السودان": "Sudan",
+"اختر نوع المستند": "Choose document type",
+"صوّر المستند": "Photograph the document",
+"بيانات المستند": "Document details",
+"اكتب البيانات كما هي في المستند تماماً.": "Enter the details exactly as they appear in the document.",
+"تاريخ الميلاد": "Date of birth",
+"التحقق من الوجه": "Face verification",
+"التقط صورة سيلفي واضحة لوجهك في مكان مضيء.": "Take a clear selfie of your face in a well-lit place.",
+"مراجعة الطلب": "Review request",
+"الدولة": "Country",
+"نوع المستند": "Document type",
+"صور المستند": "Document photos",
+"تم التقاطها ✓": "Captured ✓",
+"مكتمل ✓": "Complete ✓",
+"رسوم التوثيق": "Verification fee",
+"رصيدك الحالي": "Your current balance",
+"تأكيد التاريخ": "Confirm date",
+"معرّف الحساب": "Account ID",
+"اختر الباقة": "Choose the pack",
+"مظهر التطبيق": "App appearance",
+"اختر لون التطبيق المفضّل لديك، يتغيّر فوراً.": "Choose your favorite app color. It changes instantly.",
+"تم": "Done",
+"تخصيص الإشعارات": "Customize notifications",
+"اختر إشعارات الهاتف التي تصلك على أجهزتك. يبقى سجل العمليات متاحاً داخل التطبيق.": "Choose which phone notifications reach your devices. The activity log stays available inside the app.",
+"تُحفظ التغييرات تلقائياً": "Changes are saved automatically",
+"الإشعارات": "Notifications",
+"لا توجد إشعارات بعد.": "No notifications yet.",
+"تنبيهات العمل": "Work alerts",
+"لا توجد طلبات معلّقة، كل شيء منجَز ✓": "No pending requests, everything is done ✓",
+"إغلاق": "Close",
+"اللغة": "Language",
+"اسمك": "Your name",
+"أدخل كلمة المرور": "Enter password",
+"إظهار كلمة المرور": "Show password",
+"أعد كتابة كلمة المرور": "Re-enter password",
+"العودة إلى لوحة التحكم": "Back to control panel",
+"إخفاء الرصيد": "Hide balance",
+"ابحث عن خدمة…": "Search for a service…",
+"ابحث عن خدمة": "Search for a service",
+"ابحث بالطلب، المرجع أو المبلغ…": "Search by order, reference or amount…",
+"بحث في السجل": "Search history",
+"التنقل الرئيسي": "Main navigation",
+"التنبيهات": "Alerts",
+"الانتقال إلى المتجر": "Go to store",
+"اكتب ردك للزبون…": "Write your reply to the customer…",
+"الرد": "Reply",
+"تفعيل أو إيقاف": "Enable or disable",
+"حذف": "Delete",
+"يتطلب توثيق": "Requires verification",
+"اسم الباقة": "Pack name",
+"إنقاص": "Decrease",
+"السعر": "Price",
+"زيادة": "Increase",
+"حذف الباقة": "Delete pack",
+"حظر الحساب": "Ban account",
+"رقم الحساب": "Account number",
+"مفعّلة": "Enabled",
+"للموثّقين": "Verified only",
+"تنقل الإدارة": "Admin navigation",
+"نسخ رقم العملية": "Copy transaction number",
+"رجوع": "Back",
+"التحقق بخطوتين": "Two-step verification",
+"قفل التطبيق": "App lock",
+"اكتب رسالتك…": "Write your message…",
+"رسالة الدعم": "Support message",
+"اكتب ردك…": "Write your reply…",
+"ردك": "Your reply",
+"مثال: 88231907": "Example: 88231907",
+"رفع صورة الإيصال": "Upload receipt photo",
+"عرض الإيصال": "View receipt",
+"الإيصال": "Receipt",
+"تصوير المستند": "Capture document",
+"المستند": "Document",
+"الاسم كما في المستند": "Name as in the document",
+"اختيار تاريخ الميلاد": "Choose date of birth",
+"الوجه": "Face",
+"التقاط صورة الوجه": "Capture face photo",
+"طلب خدمة": "Service request",
+"أدخل المعرّف أو رقم الحساب": "Enter the ID or account number",
+"تنبيهات الإدارة": "Admin alerts",
+"معاينة": "Preview",
+"شحن ببجي موبايل": "PUBG Mobile top-up",
+"شحن فري فاير": "Free Fire top-up",
+"اشتراكات ChatGPT": "ChatGPT subscriptions",
+"شحن USDT": "USDT top-up",
+"فواتير ستارلينك": "Starlink bills",
+"شحن حساب سونابايي": "Sonabaay account top-up",
+"شحن نجوم تيليجرام": "Telegram Stars top-up",
+"اشتراك تيليجرام المميز": "Telegram Premium subscription",
+"اشتراك كلود AI": "Claude AI subscription",
+"كينغ شوت": "King Shot",
+"شحن توكنز جواكر": "Joker tokens top-up",
+"شحن يلا ليدو": "Yalla Ludo top-up",
+"الكل": "All",
+"ألعاب": "Games",
+"اشتراكات": "Subscriptions",
+"رقمية": "Digital",
+"أساسية": "Basic",
+"قياسية": "Standard",
+"متقدمة": "Advanced",
+"بريميوم": "Premium",
+"المحفظة البنكية": "Bank wallet",
+"تأكيد خلال دقائق": "Confirmed within minutes",
+"الإيداع الفوري": "Instant deposit",
+"من حسابك مباشرة": "Directly from your account",
+"بطاقة الدفع": "Payment card",
+"بطاقات محلية": "Local cards",
+"بنك الخرطوم (بنكك)": "Bank of Khartoum (Bankak)",
+"محفظة كاشي لايت": "Cashi Lite wallet",
+"محفظة برافو": "Bravo wallet",
+"يناير": "January",
+"فبراير": "February",
+"مارس": "March",
+"أبريل": "April",
+"مايو": "May",
+"يونيو": "June",
+"يوليو": "July",
+"أغسطس": "August",
+"سبتمبر": "September",
+"أكتوبر": "October",
+"نوفمبر": "November",
+"ديسمبر": "December",
+"البطاقة القومية / الهوية الوطنية": "National ID card / national identity",
+"جواز السفر": "Passport",
+"بنفسجي": "Violet",
+"أزرق": "Blue",
+"فيروزي": "Turquoise",
+"برتقالي": "Orange",
+"حالة الطلبات": "Order status",
+"عند الموافقة أو الرفض": "On approval or rejection",
+"الإيداعات": "Deposits",
+"عند إضافة الرصيد": "When balance is added",
+"العروض والمكافآت": "Offers & rewards",
+"أخبار وعروض الإحالة": "News and referral offers",
+"تنبيهات الأمان": "Security alerts",
+"تسجيلات الدخول الجديدة": "New sign-ins",
+"وكيل شحن محفظة": "Wallet top-up agent",
+"يراجع طلبات الإيداع في المحفظة فقط": "Reviews wallet deposit requests only",
+"موظف دعم فني": "Support employee",
+"يردّ على رسائل الزبائن فقط": "Replies to customer messages only",
+"موظف طلبات": "Orders employee",
+"يُكمل طلبات الخدمات فقط": "Completes service orders only",
+"موظف": "Employee",
+"حساب Alliiup التجريبي": "Alliiup demo account",
+"المدير": "Admin",
+"عميل تجريبي": "Demo customer",
+"أهلاً بك في Alliiup! ابدأ بتغذية محفظتك.": "Welcome to Alliiup! Start by topping up your wallet.",
+"أحمد محمد": "Ahmed Mohamed",
+"سارة علي": "Sara Ali",
+"محمد كمال": "Mohamed Kamal",
+"محمد كمال أحمد": "Mohamed Kamal Ahmed",
+"شحن ببجي موبايل · قياسية": "PUBG Mobile top-up · Standard",
+"رصيد ببجي": "PUBG balance",
+"لم يصلني رصيد شحن ببجي حتى الآن، أرجو المراجعة.": "My PUBG top-up balance has not arrived yet, please review.",
+"حد الإيداع": "Deposit limit",
+"كيف أرفع حد الإيداع؟": "How do I raise the deposit limit?",
+"الدعم": "Support",
+"وثّق حسابك من الإعدادات لرفع الحدود.": "Verify your account from Settings to raise your limits.",
+"ضيف": "Guest",
+"هذه الخدمة تتطلب توثيق الحساب أولاً": "This service requires account verification first",
+"تعذّر قراءة الصورة، جرّب صورة أخرى": "Could not read the image, try another one",
+"تم التقاط الصورة": "Photo captured",
+"اكتب بريداً إلكترونياً صحيحاً": "Enter a valid email address",
+"اكتب كلمة المرور": "Enter your password",
+"البريد أو كلمة المرور غير صحيحة": "Incorrect email or password",
+"تم حظر هذا الحساب. تواصل مع الدعم الفني.": "This account has been banned. Contact technical support.",
+"اكتب اسمك الكامل": "Enter your full name",
+"كلمة المرور يجب ألا تقل عن 6 أحرف": "Password must be at least 6 characters",
+"كلمتا المرور غير متطابقتين": "Passwords do not match",
+"هذا البريد مسجّل من قبل، سجّل الدخول": "This email is already registered, sign in",
+"أهلاً بك في Alliiup! ابدأ بتغذية محفظتك ثم وثّق حسابك لفتح كل الخدمات.": "Welcome to Alliiup! Start by topping up your wallet, then verify your account to unlock all services.",
+"تم إنشاء حسابك بنجاح": "Your account was created successfully",
+"إيداع في المحفظة": "Wallet deposit",
+"الرصيد غير كافٍ لرسوم التوثيق، اشحن محفظتك أولاً": "Balance is not enough for the verification fee, top up your wallet first",
+"رسوم توثيق الحساب": "Account verification fee",
+"هذه الخدمة تتطلب توثيق الحساب": "This service requires account verification",
+"أدخل معرّف الحساب أولاً": "Enter the account ID first",
+"الرصيد غير كافٍ، اشحن محفظتك أولاً": "Balance is not enough, top up your wallet first",
+"تم إرسال طلبك وهو قيد التنفيذ": "Your request was sent and is being processed",
+"ليست لديك صلاحية لهذا الطلب": "You don't have permission for this request",
+"تمت الموافقة على إيداعك وأُضيف ": "Your deposit was approved and ",
+" ج.س إلى محفظتك.": " SDG was added to your wallet.",
+"تم رفض طلب الإيداع (": "Your deposit request was rejected (",
+"). تواصل مع الدعم إن كان هناك خطأ.": "). Contact support if there is a mistake.",
+"تم توثيق حسابك! فُتحت لك جميع الخدمات وطرق الإيداع.": "Your account is verified! All services and deposit methods are now unlocked.",
+"تم رفض طلب التوثيق وأُعيدت الرسوم 5,000 ج.س إلى محفظتك.": "Your verification request was rejected and the 5,000 SDG fee was refunded to your wallet.",
+"تم تنفيذ طلبك: ": "Your request was completed: ",
+"تعذّر تنفيذ طلبك (": "Your request could not be completed (",
+") وأُعيد المبلغ إلى محفظتك.": ") and the amount was refunded to your wallet.",
+"تمت الموافقة على الطلب": "Request approved",
+"تم رفض الطلب": "Request rejected",
+"تم تعديل السعر إلى ": "Price changed to ",
+" ج.س": " SDG",
+"تم تعيينك: ": "You were assigned: ",
+". سجّل الخروج ثم الدخول لتفتح لوحة العمل.": ". Sign out and sign in again to open the work panel.",
+"تم التعيين: ": "Assigned: ",
+"تم إنهاء تعيينك كموظف، عاد حسابك حساب عميل.": "Your employee assignment ended, your account is a customer account again.",
+"تمت إزالة الصلاحيات": "Permissions removed",
+"اكتب بريداً صحيحاً": "Enter a valid email",
+"هذا هو بريدك الحالي": "This is your current email",
+"هذا البريد مستخدم لحساب آخر": "This email is used by another account",
+"تم تغيير البريد إلى ": "Email changed to ",
+"تم تغيير البريد الإلكتروني": "Email address changed",
+"كلمة المرور الحالية غير صحيحة": "Current password is incorrect",
+"كلمة المرور الجديدة يجب ألا تقل عن 6 أحرف": "New password must be at least 6 characters",
+"كلمتا المرور الجديدتان غير متطابقتين": "The new passwords do not match",
+"تم تغيير كلمة المرور": "Password changed",
+"اضغط مرة أخرى للتأكيد، سيُمسح كل شيء": "Tap again to confirm, everything will be erased",
+"أُعيدت البيانات التجريبية": "Demo data restored",
+"الحظر للمدير فقط": "Banning is for the admin only",
+"لا يمكن حظر هذا الحساب": "This account cannot be banned",
+"تم حظر الحساب ولن يستطيع تسجيل الدخول": "The account was banned and cannot sign in",
+"تم رفع الحظر عن الحساب": "The account ban was lifted",
+"اليوم": "Day",
+"الشهر": "Month",
+"السنة": "Year",
+"يجب ألا يقل العمر عن 18 سنة": "Age must be at least 18 years",
+"تمت الموافقة": "Approved",
+"مرفوض": "Rejected",
+"الرئيسية": "Home",
+"الإعدادات": "Settings",
+"المستخدم": "User",
+"المتبقي": "Remaining",
+"الإيداع اليومي": "Daily deposit",
+"الإيداع الشهري": "Monthly deposit",
+"يمكن إضافته": "Can be added",
+"بانتظار القرار": "Awaiting decision",
+"إيداع": "Deposit",
+"توثيق": "Verification",
+"طلب": "Order",
+"البريد": "Email",
+"رقم العملية (من الزبون)": "Transaction no. (from customer)",
+"المرجع": "Reference",
+"الصافي بعد الرسوم": "Net after fees",
+"الاسم في المستند": "Name on document",
+"رقم الجواز": "Passport number",
+"الرقم الوطني": "National ID number",
+"⚠ رقم مكرر": "⚠ Duplicate number",
+"مستخدم في: ": "Used in: ",
+"، ": ", ",
+"صفحة بيانات الجواز": "Passport data page",
+"البطاقة (الوجه الأمامي)": "ID card (front)",
+"البطاقة (الوجه الخلفي)": "ID card (back)",
+"صورة الوجه": "Face photo",
+"معرّف الحساب المطلوب شحنه": "Account ID to top up",
+"تم القرار بواسطة": "Decision made by",
+"قبول وإضافة الرصيد": "Accept and add balance",
+"اعتماد التوثيق": "Approve verification",
+"تم تنفيذ الطلب": "Order completed",
+"رفض": "Reject",
+"رفض واسترداد المبلغ": "Reject and refund",
+"إيداعات المحفظة": "Wallet deposits",
+"التوثيق": "Verification",
+"طلبات الخدمات": "Service orders",
+"إيداعات معلّقة": "Pending deposits",
+"توثيق معلّق": "Pending verification",
+"طلبات معلّقة": "Pending orders",
+"تذاكر مفتوحة": "Open tickets",
+"منتجات فعّالة": "Active products",
+"موظفون": "Employees",
+"الطلبات": "Requests",
+"المنتجات": "Products",
+"الفريق": "Team",
+" طلب إيداع بانتظار المراجعة": " deposit request awaiting review",
+" طلب توثيق بانتظار المراجعة": " verification request awaiting review",
+" طلب خدمة بانتظار التنفيذ": " service order awaiting execution",
+" تذكرة دعم بانتظار الرد": " support ticket awaiting reply",
+"الدعم · ": "Support · ",
+"بانتظار الرد": "Awaiting reply",
+"تم الرد": "Replied",
+"مغلقة": "Closed",
+"اكتب الرد أولاً": "Write the reply first",
+"ردّ الدعم على تذكرتك «": "Support replied to your ticket «",
+"تم الرد وإغلاق التذكرة": "Replied and ticket closed",
+"تم إرسال الرد": "Reply sent",
+"تم إغلاق التذكرة": "Ticket closed",
+"أُعيد فتح التذكرة": "Ticket reopened",
+"قيد المعالجة": "Processing",
+"اكتب ردك أولاً": "Write your reply first",
+"أُرسل ردك إلى الدعم": "Your reply was sent to support",
+"رفع الحظر": "Lift ban",
+"تأكيد الحظر؟": "Confirm ban?",
+"تغيير الوظيفة": "Change job",
+"تعيين موظف": "Assign employee",
+"مرحباً بعودتك": "Welcome back",
+"جارٍ تسجيل الدخول…": "Signing in…",
+"تسجيل الدخول": "Sign in",
+"جارٍ إنشاء الحساب…": "Creating account…",
+"إنشاء الحساب": "Create account",
+"الواجهة الإنجليزية قريباً": "Switched to the English interface",
+"تواصل مع المدير لإعادة تعيين كلمة المرور": "Contact the admin to reset your password",
+"الدخول عبر Google غير متاح في هذا النموذج": "Sign-in with Google is not available in this demo",
+"صباح الخير": "Good morning",
+"مساء الخير": "Good evening",
+"تم النسخ ✓": "Copied ✓",
+"شارك الكود": "Share code",
+"تم نسخ كود الإحالة": "Referral code copied",
+"تم نسخ رقم المحفظة": "Wallet number copied",
+"اجمع النقاط مع كل عملية شحن": "Collect points with every top-up",
+"حسابك موثّق": "Your account is verified",
+"طلب التوثيق قيد المراجعة": "Verification request under review",
+"جميع الخدمات وطرق الإيداع مفتوحة لحسابك": "All services and deposit methods are open for your account",
+"بانتظار موافقة الإدارة": "Awaiting admin approval",
+"وثّق حسابك لفتح كل الخدمات وحدود أعلى": "Verify your account to unlock all services and higher limits",
+"عادي": "Standard",
+"ادعُ أصدقاءك واكسب": "Invite your friends and earn",
+"تم نسخ كود الإحالة، شاركه مع أصدقائك": "Referral code copied, share it with your friends",
+"العربية هي اللغة الحالية": "English is the current language",
+"عن التطبيق": "About the app",
+"Alliiup — الإصدار 2.0 (نموذج تفاعلي)": "Alliiup — Version 2.0 (interactive demo)",
+"تم نسخ رقم العملية": "Transaction number copied",
+"وصل طلبك مع رقم العملية والإيصال إلى الإدارة.": "Your request with the transaction number and receipt reached the admin.",
+"مراجعة الإدارة": "Admin review",
+"ستطابق الإدارة رقم العملية والإيصال مع المبلغ.": "The admin will match the transaction number and receipt with the amount.",
+"إضافة الرصيد": "Adding the balance",
+"يُضاف الرصيد إلى محفظتك فور الموافقة وسيصلك إشعار.": "The balance is added to your wallet as soon as it is approved and you'll get a notification.",
+"بعد الموافقة": "After approval",
+"تواصل مع الدعم الفني لحذف الحساب": "Contact technical support to delete the account",
+"جهاز واحد متصل: هذا الجهاز": "One connected device: this device",
+"اكتب رسالتك أولاً": "Write your message first",
+"وصلت رسالتك إلى فريق الدعم": "Your message reached the support team",
+"هذه الطريقة للحسابات الموثّقة فقط": "This method is for verified accounts only",
+"الإيداع": "Deposit",
+"الإثبات": "Proof",
+"نسخ": "Copy",
+"جارٍ الإرسال…": "Sending…",
+"التالي: بيانات الإيداع": "Next: deposit details",
+"أودعت المبلغ – التالي: إثبات الدفع": "I deposited the amount – Next: proof of payment",
+"إرسال إشعار الإيداع": "Send deposit notice",
+"المبلغ أعلى من الحد المسموح": "The amount is above the allowed limit",
+"أدخل مبلغاً لا يقل عن 1,000 ج.س": "Enter an amount of at least 1,000 SDG",
+"اكتب رقم العملية كما يظهر في إيصالك": "Enter the transaction number as it appears on your receipt",
+"أرفق صورة الإيصال أولاً": "Attach the receipt photo first",
+"وافق على الشروط للمتابعة": "Agree to the terms to continue",
+"الخطوة ": "Step ",
+" من 5": " of 5",
+"طلبك قيد المراجعة": "Your request is under review",
+"تم إرسال طلب التوثيق": "Verification request sent",
+"تم خصم الرسوم وأُرسل طلبك مع المستندات إلى الإدارة. ستُفتح جميع الخدمات فور اعتماد الطلب وسيصلك إشعار.": "The fee was deducted and your request with the documents was sent to the admin. All services will be unlocked as soon as the request is approved and you'll get a notification.",
+"الصور": "Photos",
+"البيانات": "Details",
+"المراجعة": "Review",
+"المستندات المقبولة: البطاقة القومية / الهوية الوطنية، جواز السفر.": "Accepted documents: national ID card / national identity, passport.",
+"أن يكون عمرك 18 سنة أو أكثر.": "You must be 18 years or older.",
+"أن يكون المستند سارياً لمدة 30 يوماً على الأقل.": "The document must be valid for at least 30 more days.",
+"مستند أصلي تصوّره الآن بالكاميرا، وكل البيانات واضحة.": "An original document photographed now with the camera, with all details clear.",
+"صفحة بيانات الجواز (التي فيها صورتك واسمك)": "Passport data page (with your photo and name)",
+"البطاقة: الوجه الأمامي": "ID card: front",
+"البطاقة: الوجه الخلفي": "ID card: back",
+"تم التقاط ": "Captured ",
+"تصوير: ": "Capture: ",
+"اضغط لإعادة التصوير": "Tap to retake",
+"يفتح الكاميرا (أو اختر صورة)": "Opens the camera (or pick a photo)",
+"رقم الجواز كما في الصفحة": "Passport number as on the page",
+"الرقم الوطني كما في البطاقة": "National ID number as on the card",
+"صوّر صفحة البيانات في الجواز فقط (صورة واحدة). تأكد من وضوح كل البيانات.": "Photograph only the passport data page (one photo). Make sure all details are clear.",
+"صوّر البطاقة من الجهتين: الأمامي ثم الخلفي. تأكد من وضوح كل البيانات.": "Photograph the card from both sides: front then back. Make sure all details are clear.",
+"اختر تاريخ الميلاد": "Choose date of birth",
+"تنبيه: إدخال رقم وطني أو رقم جواز مزوّر أو مكرر (مستخدم في حساب آخر) يؤدي إلى تعليق حسابك أو حظره نهائياً.": "Warning: entering a forged or duplicate national ID or passport number (used in another account) will lead to your account being suspended or permanently banned.",
+"إعادة الالتقاط": "Retake",
+"ابدأ التوثيق": "Start verification",
+"التالي": "Next",
+"إرسال الطلب (5,000 ج.س)": "Submit request (5,000 SDG)",
+"العودة للإعدادات": "Back to settings",
+"اختر نوع المستند أولاً": "Choose the document type first",
+"صوّر صفحة بيانات الجواز أولاً": "Photograph the passport data page first",
+"صوّر الوجه الأمامي للبطاقة أولاً": "Photograph the front of the ID card first",
+"صوّر الوجه الخلفي للبطاقة أولاً": "Photograph the back of the ID card first",
+"اكتب الاسم الكامل كما في المستند": "Enter the full name as in the document",
+"اكتب رقم الجواز": "Enter the passport number",
+"اكتب الرقم الوطني": "Enter the national ID number",
+"التقط صورة الوجه أولاً": "Take the face photo first",
+"الاسم": "Name",
+"وضع المدير": "Admin mode",
+"لوحة التحكم": "Control panel",
+"لوحة العمل": "Work panel",
+"اكتب اسم المنتج أولاً": "Enter the product name first",
+"تمت إضافة المنتج وظهر للعملاء": "Product added and visible to customers",
+"ظاهر للعملاء": "Visible to customers",
+"موقوف": "Paused",
+" · يتطلب توثيق": " · Requires verification",
+"باقة جديدة": "New pack",
+"يجب أن يبقى منتج داخلي واحد على الأقل": "At least one inner product must remain",
+"تم حذف المنتج": "Product deleted",
+"اضغط للتأكيد — سيُمسح كل شيء": "Tap to confirm — everything will be erased",
+"إعادة البيانات التجريبية": "Restore demo data",
+"جارٍ إرسال الطلب…": "Sending request…",
+"اشحن الآن": "Top up now",
+"أنت تتصفح المتجر كزبون · العودة إلى": "You're browsing the store as a customer · Back to",
+"الحسابات المسجّلة": "Registered accounts",
+"سجّل في": "Registered on",
+"تم التبديل إلى العربية": "Switched to Arabic",
+"تم التبديل إلى الإنجليزية": "Switched to English"
+};
+  var KEY = 'alliiup_lang';
+  var AR = '\u0600-\u06FF';
+  var isAr = function (ch) { return /[\u0600-\u06FF]/.test(ch); };
+  var esc = function (s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); };
+  var keys = Object.keys(EN).sort(function (a, b) { return b.length - a.length; });
+  var re = new RegExp(keys.map(function (k) {
+    return (isAr(k.charAt(0)) ? '(?<![' + AR + '])' : '') + esc(k) + (isAr(k.charAt(k.length - 1)) ? '(?![' + AR + '])' : '');
+  }).join('|'), 'g');
+  var trimmed = {};
+  keys.forEach(function (k) { trimmed[k.trim()] = EN[k]; });
+  var cache = new Map();
+  var ARABIC = /[\u0600-\u06FF]/;
+
+  var lang = 'ar';
+  try { lang = localStorage.getItem(KEY) === 'en' ? 'en' : 'ar'; } catch (e) {}
+
+  function tr(s) {
+    if (lang !== 'en' || !s || !ARABIC.test(s)) return s;
+    var hit = cache.get(s);
+    if (hit !== undefined) return hit;
+    var t = s.trim(), out;
+    if (Object.prototype.hasOwnProperty.call(trimmed, t)) {
+      out = s.slice(0, s.indexOf(t)) + trimmed[t] + s.slice(s.indexOf(t) + t.length);
+    } else {
+      out = s.replace(re, function (m) { return EN[m] !== undefined ? EN[m] : m; });
+    }
+    if (cache.size > 4000) cache.clear();
+    cache.set(s, out);
+    return out;
+  }
+  function apply() {
+    var h = document.documentElement;
+    h.lang = lang; h.dir = lang === 'en' ? 'ltr' : 'rtl';
+  }
+  window.__tr = tr;
+  window.__getLang = function () { return lang; };
+  window.__setLang = function (l) {
+    lang = l === 'en' ? 'en' : 'ar'; cache.clear();
+    try { localStorage.setItem(KEY, lang); } catch (e) {}
+    apply();
+  };
+  apply();
+})();
+
+</script>
+<script>
+/* dc-lite.js — runtime صغير مستقل (بدون أي مكتبات).
+   يقرأ القالب من <template id="tpl">، ويعالج:
+   <sc-if value="{{x}}"> ، <sc-for list="{{xs}}" as="x"> ، {{a.b}} ، onClick/onInput="{{fn}}"
+   ثم يحدّث الصفحة تدريجياً (بدون إعادة بناء كل شيء) فتبقى الحركات ومؤشر الكتابة سليمة. */
+(function () {
+  'use strict';
+
+  class DCLogic {
+    constructor() { this.state = {}; this._app = null; this._queued = false; }
+    setState(patch) {
+      const p = typeof patch === 'function' ? patch(this.state) : patch;
+      this.state = Object.assign({}, this.state, p);
+      if (!this._queued && this._app) {
+        this._queued = true;
+        Promise.resolve().then(() => { this._queued = false; this._app.render(); });
+      }
+    }
+  }
+
+  const lookup = (scope, path) => {
+    let v = scope;
+    const parts = path.split('.');
+    for (let i = 0; i < parts.length; i++) {
+      if (v == null) return undefined;
+      v = v[parts[i]];
+    }
+    return v;
+  };
+  const SINGLE = /^\s*\{\{\s*([\w.$]+)\s*\}\}\s*$/;
+  const ANY = /\{\{\s*([\w.$]+)\s*\}\}/g;
+  const evalSingle = (str, scope) => { const m = SINGLE.exec(str); return m ? lookup(scope, m[1]) : undefined; };
+  const interp = (str, scope) => str.replace(ANY, (_, p) => { const v = lookup(scope, p); return v == null || v === false ? '' : String(v); });
+
+  const T = (v) => (window.__tr ? window.__tr(v) : v);
+  const TR_ATTR = { 'aria-label':1, placeholder:1, title:1, alt:1 };
+
+  const ids = new WeakMap(); let nextId = 1;
+  const idOf = (n) => { let v = ids.get(n); if (!v) { v = nextId++; ids.set(n, v); } return v; };
+
+  // يبني شجرة DOM منفصلة من القالب لحالة معيّنة (لكل عقدة مفتاح ثابت ليُعاد استخدام العنصر نفسه)
+  function build(tplNode, scope, out, lk) {
+    for (let n = tplNode.firstChild; n; n = n.nextSibling) {
+      if (n.nodeType === 3) {                       // نص
+        const t = n.nodeValue;
+        out.push({ key: idOf(n) + lk, text: T(t.indexOf('{{') > -1 ? interp(t, scope) : t) });
+      } else if (n.nodeType === 1) {
+        const tag = n.localName;
+        if (tag === 'sc-if') {
+          if (evalSingle(n.getAttribute('value') || '', scope)) build(n, scope, out, lk);
+        } else if (tag === 'sc-for') {
+          const list = evalSingle(n.getAttribute('list') || '', scope) || [];
+          const as = n.getAttribute('as') || 'item';
+          list.forEach((item, i) => {
+            const s2 = Object.create(scope); s2[as] = item; s2.$index = i;
+            build(n, s2, out, lk + '|' + idOf(n) + ':' + i);
+          });
+        } else {
+          const el = { key: idOf(n) + lk, tag, ns: n.namespaceURI, attrs: {}, handlers: {}, props: {}, kids: [] };
+          for (let i = 0; i < n.attributes.length; i++) {
+            const a = n.attributes[i];
+            const name = a.name;
+            if (name.indexOf('hint-') === 0) continue;
+            if (/^on[a-z]+$/.test(name) && SINGLE.test(a.value)) {
+              const fn = evalSingle(a.value, scope);
+              if (typeof fn === 'function') el.handlers[name] = fn;
+            } else if (name === 'value' && tag === 'input') {
+              el.props.value = interp(a.value, scope);
+            } else {
+              { const av = a.value.indexOf('{{') > -1 ? interp(a.value, scope) : a.value; el.attrs[name] = TR_ATTR[name] ? T(av) : av; }
+            }
+          }
+          build(n, scope, el.kids, lk);
+          out.push(el);
+        }
+      }
+    }
+    return out;
+  }
+
+  // يحوّل وصف عقدة إلى عنصر DOM جديد
+  function create(d) {
+    if (d.text !== undefined) { const t = document.createTextNode(d.text); t._k = d.key; return t; }
+    const el = document.createElementNS(d.ns || 'http://www.w3.org/1999/xhtml', d.tag);
+    el._k = d.key;
+    patchEl(el, d);
+    d.kids.forEach((k) => el.appendChild(create(k)));
+    return el;
+  }
+  function patchEl(el, d) {
+    const cur = el.attributes;
+    for (let i = cur.length - 1; i >= 0; i--) {
+      if (!(cur[i].name in d.attrs)) el.removeAttribute(cur[i].name);
+    }
+    for (const k in d.attrs) { if (el.getAttribute(k) !== d.attrs[k]) el.setAttribute(k, d.attrs[k]); }
+    for (const h in d.handlers) el[h] = d.handlers[h];
+    for (const p in d.props) { if (el[p] !== d.props[p]) el[p] = d.props[p]; }
+  }
+  // يطابق الأبناء الحاليين مع الجدد حسب المفتاح
+  function sync(parent, kids) {
+    const map = new Map();
+    for (let c = parent.firstChild; c; c = c.nextSibling) if (c._k !== undefined) map.set(c._k, c);
+    let cursor = parent.firstChild;
+    const used = new Set();
+    kids.forEach((d) => {
+      let el = map.get(d.key);
+      if (el && !used.has(el) && ((d.text !== undefined && el.nodeType === 3) || (d.text === undefined && el.nodeType === 1 && el.localName === d.tag))) {
+        if (d.text !== undefined) { if (el.nodeValue !== d.text) el.nodeValue = d.text; }
+        else { patchEl(el, d); sync(el, d.kids); }
+      } else {
+        el = create(d);
+      }
+      used.add(el);
+      if (el === cursor) cursor = cursor.nextSibling; else parent.insertBefore(el, cursor);
+    });
+    for (let c = parent.firstChild; c;) { const nx = c.nextSibling; if (!used.has(c)) parent.removeChild(c); c = nx; }
+  }
+
+  window.DCLogic = DCLogic;
+  window.mountApp = function (app, rootSel, tplSel) {
+    const root = document.querySelector(rootSel);
+    const tpl = document.querySelector(tplSel).content;
+    app._app = {
+      render() {
+        const vals = app.renderVals();
+        const kids = build(tpl, vals, [], '');
+        sync(root, kids);
+      }
+    };
+    app._app.render();
+    window.addEventListener('pagehide', () => app.componentWillUnmount && app.componentWillUnmount());
+  };
+})();
+
+</script>
+<!-- Firebase compat SDK: the app uses the official Firebase Authentication and Firestore SDKs. -->
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-functions-compat.js"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyBcvNKPFIZANGNr976AZbfaksk4oAIzj7g",
+  authDomain: "ali-store-a1fbb.firebaseapp.com",
+  projectId: "ali-store-a1fbb",
+  storageBucket: "ali-store-a1fbb.firebasestorage.app",
+  messagingSenderId: "969846070887",
+  appId: "1:969846070887:web:42101c8ebee453b7e93ec2",
+  measurementId: "G-3V9N363C53"
+};
+firebase.initializeApp(firebaseConfig);
+window.firebaseAuth = firebase.auth();
+window.firebaseDb = firebase.firestore();
+window.firebaseAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(console.error);
+
+// Shared visitor counter. One increment per browser tab load.
+(async function countVisit() {
+  const el = document.getElementById('visitor-counter');
+  try {
+    const ref = window.firebaseDb.collection('siteStats').doc('visitors');
+    await window.firebaseDb.runTransaction(async tx => {
+      const snap = await tx.get(ref);
+      const current = snap.exists ? Number(snap.data().count || 0) : 0;
+      tx.set(ref, { count: current + 1, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge:true });
+    });
+    const snap = await ref.get();
+    const counter = document.getElementById('visitor-counter');
+    if (counter) counter.textContent = 'الزوار: ' + Number(snap.data().count || 0).toLocaleString('en-US');
+  } catch (e) {
+    console.error('Visitor counter:', e);
+    if (el) el.textContent = 'عداد الزوار غير متاح حالياً';
+  }
+})();
+</script>
+<script>
+/* منطق التطبيق والبيانات التجريبية — عدّل هنا الأسماء والأسعار والأرقام والروابط. */
+const ICON = {
+  home: "M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z",
+  grid: "M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z",
+  receipt: "M6 3h12v18l-3-2-3 2-3-2-3 2z M9 8h6 M9 12h6",
+  sliders: "M4 7h10 M18 7h2 M4 17h2 M10 17h10 M14 5v4 M6 15v4",
+  wallet: "M3 7a2 2 0 0 1 2-2h13v4 M3 7v11a2 2 0 0 0 2 2h15V9H5a2 2 0 0 1-2-2z M16 14h2",
+  eye: "M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z",
+  eyeOff: "M3 3l18 18 M10.6 6.1A9.8 9.8 0 0 1 12 5c6 0 10 7 10 7a17 17 0 0 1-3 3.8 M6.6 6.7C3.9 8.5 2 12 2 12s4 7 10 7c1.6 0 3-.4 4.3-1 M9.9 9.9a3 3 0 0 0 4.2 4.2",
+  copy: "M9 9h11v11H9z M5 15V5h10",
+  check: "M5 12.5 10 17.5 19 7",
+  user: "M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8z M4 21a8 8 0 0 1 16 0",
+  shield: "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z M8.5 12l2.5 2.5L15.5 9.5",
+  medal: "M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.3 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z",
+  gift: "M4 10h16v10H4z M3 7h18v3H3z M12 7v13 M12 7C9 7 8 3 10.5 3 12.5 3 12 7 12 7z M12 7c3 0 4-4 1.5-4C11.5 3 12 7 12 7z",
+  globe: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z M3 12h18 M12 3c3 3 3 15 0 18 M12 3c-3 3-3 15 0 18",
+  moon: "M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10z",
+  bell: "M6 16V11a6 6 0 0 1 12 0v5l2 2H4z M10 21h4",
+  flag: "M5 21V4 M5 5h12l-2 4 2 4H5",
+  headset: "M4 14v-2a8 8 0 0 1 16 0v2 M4 14h3v5H4z M17 14h3v5h-3z",
+  link: "M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1 M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1",
+  info: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z M12 11v5 M12 8v.01",
+  game: "M6 8h12a3 3 0 0 1 3 3v3a3 3 0 0 1-5 2l-1-1H9l-1 1a3 3 0 0 1-5-2v-3a3 3 0 0 1 3-3z M8 11v3 M6.5 12.5h3 M16 12h.01 M18 13h.01",
+  coin: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z M9 10h6 M9 14h6",
+  bot: "M5 8h14v10H5z M12 4v4 M9 13h.01 M15 13h.01",
+  send: "M21 3 10 14 M21 3l-7 18-4-7-7-4z",
+  star: "M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z",
+  wifi: "M5 12a10 10 0 0 1 14 0 M8 15a6 6 0 0 1 8 0 M12 19h.01",
+  bank: "M3 10l9-6 9 6 M5 10v8 M10 10v8 M14 10v8 M19 10v8 M3 21h18",
+  bolt: "M13 3 5 13h6l-1 8 8-10h-6z",
+  card: "M3 6h18v12H3z M3 10h18 M6 15h4"
+};
+const GRADS = [
+  'linear-gradient(135deg,#3b82f6,#1d4ed8)','linear-gradient(135deg,#f59e0b,#b45309)','linear-gradient(135deg,#10b981,#047857)',
+  'linear-gradient(135deg,#14b8a6,#0f766e)','linear-gradient(135deg,#6366f1,#4338ca)','linear-gradient(135deg,#ec4899,#be185d)',
+  'linear-gradient(135deg,#06b6d4,#0e7490)','linear-gradient(135deg,#f97316,#c2410c)'
+];
+const SERVICES = [
+  { id:'pubg', name:'شحن ببجي موبايل', cat:'games', d:ICON.game, g:0 },
+  { id:'ff', name:'شحن فري فاير', cat:'games', d:ICON.bolt, g:7 },
+  { id:'gpt', name:'اشتراكات ChatGPT', cat:'subs', d:ICON.bot, g:2 },
+  { id:'usdt', name:'شحن USDT', cat:'crypto', d:ICON.coin, g:3 },
+  { id:'star', name:'فواتير ستارلينك', cat:'subs', d:ICON.wifi, g:4 },
+  { id:'sona', name:'شحن حساب سونابايي', cat:'crypto', d:ICON.wallet, g:4 },
+  { id:'tgs', name:'شحن نجوم تيليجرام', cat:'subs', d:ICON.star, g:1 },
+  { id:'tgp', name:'اشتراك تيليجرام المميز', cat:'subs', d:ICON.send, g:6 },
+  { id:'ai', name:'اشتراك كلود AI', cat:'subs', d:ICON.bot, g:7 },
+  { id:'king', name:'كينغ شوت', cat:'games', d:ICON.game, g:5 },
+  { id:'jwk', name:'شحن توكنز جواكر', cat:'games', d:ICON.card, g:1 },
+  { id:'ludo', name:'شحن يلا ليدو', cat:'games', d:ICON.game, g:2 }
+];
+const CATS = [ ['all','الكل'], ['games','ألعاب'], ['subs','اشتراكات'], ['crypto','رقمية'] ];
+const PACKS = [ ['أساسية',500], ['قياسية',1500], ['متقدمة',3000], ['بريميوم',6000] ];
+const GATEWAYS = [
+  { name:'المحفظة البنكية', note:'تأكيد خلال دقائق', d:ICON.bank },
+  { name:'الإيداع الفوري', note:'من حسابك مباشرة', d:ICON.bolt },
+  { name:'بطاقة الدفع', note:'بطاقات محلية', d:ICON.card }
+];
+const METHODS = [
+  { name:'بنك الخرطوم (بنكك)', d:ICON.bank, grad:'linear-gradient(135deg,#d62839,#8f1424)', vo:true },
+  { name:'محفظة كاشي لايت', d:ICON.wallet, grad:'linear-gradient(135deg,#6d3fc9,#45228f)' },
+  { name:'محفظة برافو', d:ICON.wallet, grad:'linear-gradient(135deg,#2a2550,#17142f)' }
+];
+const MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const VDOCS = ['البطاقة القومية / الهوية الوطنية','جواز السفر'];
+const ACCENTS = [ ['violet','بنفسجي','#9b30d9'], ['blue','أزرق','#2457e6'], ['teal','فيروزي','#0b7f70'], ['amber','برتقالي','#bf5400'] ];
+const NOTIFS = [
+  ['حالة الطلبات','عند الموافقة أو الرفض',ICON.receipt],
+  ['الإيداعات','عند إضافة الرصيد',ICON.wallet],
+  ['العروض والمكافآت','أخبار وعروض الإحالة',ICON.gift],
+  ['تنبيهات الأمان','تسجيلات الدخول الجديدة',ICON.shield]
+];
+const pad = (n) => String(n).padStart(2,'0');
+const stamp = (d) => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes());
+
+const JOBS = [
+  ['wallet', 'وكيل شحن محفظة', 'يراجع طلبات الإيداع في المحفظة فقط'],
+  ['support', 'موظف دعم فني', 'يردّ على رسائل الزبائن فقط'],
+  ['orders', 'موظف طلبات', 'يُكمل طلبات الخدمات فقط']
+];
+const jobName = (j) => (JOBS.find((x) => x[0] === j) || ['', 'موظف'])[1];
+const METHODS_DEFAULT = [
+  { name:'بنك الخرطوم (بنكك)', d:ICON.bank, grad:'linear-gradient(135deg,#d62839,#8f1424)', vo:true, on:true, acc:'1000 2000 3000', owner:'حساب Alliiup التجريبي' },
+  { name:'محفظة كاشي لايت', d:ICON.wallet, grad:'linear-gradient(135deg,#6d3fc9,#45228f)', vo:false, on:true, acc:'1000 2000 4000', owner:'حساب Alliiup التجريبي' },
+  { name:'محفظة برافو', d:ICON.wallet, grad:'linear-gradient(135deg,#2a2550,#17142f)', vo:false, on:true, acc:'1000 2000 5000', owner:'حساب Alliiup التجريبي' }
+];
+const hashStr = (str) => { let h = 7; for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) >>> 0; return h; };
+const mkUser = (o, n) => Object.assign({
+  role:'customer', job:null, banned:false, date:stamp(new Date()), verified:false, vpending:false, balance:0, deposited:0, items:[], notifs:[], vinfo:null,
+  wid:'ALU-' + (100200 + n * 37), ref:'ALLIIUP-' + hashStr(o.email).toString(36).toUpperCase().padStart(8, '7').slice(0, 8)
+}, o);
+const seedUsers = () => [];
+const seedReqs = () => [
+  { id:'r1', type:'dep', email:'ahmed@example.com', user:'أحمد محمد', line:'محفظة برافو', amount:150000, net:147750, ref:'DEP-20261217-1A2B3C4D', txn:'BRV-88231907', img:null, date:'2026-12-17 18:12', status:'pending' },
+  { id:'r2', type:'dep', email:'sara@example.com', user:'سارة علي', line:'محفظة كاشي لايت', amount:40000, net:39400, ref:'DEP-20261217-9F8E7D6C', txn:'CSH-5521048', img:null, date:'2026-12-17 20:40', status:'pending' },
+  { id:'r3', type:'ver', email:'mohamed@example.com', user:'محمد كمال', line:'جواز السفر', amount:5000, net:0, ref:'VER-20261216-77AA11BB', date:'2026-12-16 11:05', status:'pending',
+    vinfo:{ doc:'جواز السفر', name:'محمد كمال أحمد', no:'P0123456', dob:'1990-05-20', p1:null, p2:null, face:null } },
+  { id:'r4', type:'ord', email:'ahmed@example.com', user:'أحمد محمد', line:'شحن ببجي موبايل · قياسية', amount:1500, net:0, ref:'ORD-20261218-4C3B2A1D', target:'5123456789', date:'2026-12-18 09:30', status:'pending' }
+];
+const seedTickets = () => [
+  { id:'t1', email:'sara@example.com', user:'سارة علي', subject:'رصيد ببجي', date:'2026-12-17 21:02', status:'open',
+    msgs:[{ from:'user', name:'سارة علي', text:'لم يصلني رصيد شحن ببجي حتى الآن، أرجو المراجعة.', date:'2026-12-17 21:02' }] },
+  { id:'t2', email:'ahmed@example.com', user:'أحمد محمد', subject:'حد الإيداع', date:'2026-12-15 09:30', status:'closed',
+    msgs:[{ from:'user', name:'أحمد محمد', text:'كيف أرفع حد الإيداع؟', date:'2026-12-15 09:30' }, { from:'staff', name:'الدعم', text:'وثّق حسابك من الإعدادات لرفع الحدود.', date:'2026-12-15 10:05' }] }
+];
+const STORE_KEY = 'alliiup_data_v2', SAVED_KEY = 'alliiup_saved';
+const lsGet = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const lsDel = (k) => { try { localStorage.removeItem(k); } catch (e) {} };
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const GUEST = { email:'', name:'ضيف', role:'customer', job:null, balance:0, deposited:0, items:[], notifs:[], verified:false, vpending:false, vinfo:null, wid:'', ref:'' };
+
+class Component extends DCLogic {
+  constructor(...args) {
+    super(...args);
+    this.timers = [];
+    this.uid = '';
+    const saved = lsGet(STORE_KEY) || {};
+    const rem = lsGet(SAVED_KEY);
+    this.state = {
+      screen:'login', tab:'home', sub:null, sheet:null, acc:'violet', cur:null,
+      users: [], reqs: saved.reqs || seedReqs(), tickets: saved.tickets || seedTickets(),
+      svcs: saved.svcs || SERVICES.map((x) => Object.assign({ active:true, needVerify: x.id === 'usdt' || x.id === 'sona', packs: PACKS.map((p) => p.slice()) }, x)),
+      mcfg: saved.mcfg || METHODS_DEFAULT.map((m) => Object.assign({}, m)),
+      /* login */
+      authMode:'login', fName:'', fEmail:'', fPass:'', fPass2:'', remember: !!rem, authShake:false,
+      showPw:false, logging:false,
+      /* customer */
+      hideBal:false, unreadAtOpen:[], viewImg:null,
+      cat:'all', sQuery:'', svcId:'pubg', pack:1, svcLoading:false, svcShake:false, uidText:'',
+      hQuery:'', open:null, delShake:false, last:null, copied:0,
+      notif:[true,true,false,true], twofa:false, applock:true, toast:'', toastOn:false,
+      dstep:0, dm:0, dAmt:0, dAmtInput:'', dLim:false, dInst:false, dTxn:'', dProofImg:null, dAgree:false, depLoading:false, ctaShake:false,
+      vstep:0, vdoc:-1, vName:'', vNo:'', vDob:'', pdY:2000, pdM:1, pdD:1, vP1:null, vP2:null, vFace:null, vLoading:false,
+      supText:'', supSel:null, drafts:{},
+      /* admin / staff */
+      atab:'req', rtab:'dep', sfilter:'all', newProd:'', ncat:'games', aEdit:null, tOpen:null,
+      pEmail:'', pOld:'', pNew:'', pNew2:'', pMsg:'', confirmReset:false
+    };
+    // Firebase Auth restores the session automatically; passwords are never stored in localStorage.
+    if (window.firebaseAuth) {
+      window.firebaseAuth.onAuthStateChanged(async (fbUser) => {
+        if (!fbUser) return;
+        try {
+          let tokenResult = await fbUser.getIdTokenResult(true);
+          const isOwnerEmail = (fbUser.email || '').toLowerCase() === 'alistor025@gmail.com';
+          // First-time admin bootstrap: the deployed callable validates the verified owner email server-side.
+          if (isOwnerEmail && fbUser.emailVerified === true && tokenResult.claims.admin !== true) {
+            try {
+              await firebase.functions().httpsCallable('claimAliStoreAdmin')({});
+              await fbUser.getIdToken(true);
+              tokenResult = await fbUser.getIdTokenResult(true);
+            } catch (claimError) {
+              console.warn('Admin claim bootstrap is not deployed or was denied:', claimError);
+            }
+          }
+          const isApprovedAdmin = isOwnerEmail && fbUser.emailVerified === true && tokenResult.claims.admin === true;
+          const snap = await window.firebaseDb.collection('users').doc(fbUser.uid).get();
+          const profile = snap.exists ? snap.data() : {};
+          const u = mkUser({ uid:fbUser.uid, email:fbUser.email || '', name:profile.name || fbUser.displayName || 'مستخدم',
+            role:isApprovedAdmin ? 'admin' : (profile.role === 'staff' ? 'staff' : 'customer'),
+            job:profile.job || null, banned:!!profile.banned, verified:!!profile.verified,
+            balance:Number(profile.balance || 0), deposited:Number(profile.deposited || 0),
+            items:profile.items || [], notifs:profile.notifs || [], wid:profile.wid || '', ref:profile.ref || '' }, 0);
+          if (u.banned) { await window.firebaseAuth.signOut(); this.authFail('هذا الحساب موقوف. تواصل مع الدعم الفني.'); return; }
+          this.state.users = [u];
+          this.enter(u);
+        } catch (err) { console.error(err); this.authFail('تعذر تحميل ملف الحساب من Firebase'); }
+      });
+    }
+  }
+  componentWillUnmount() { this.timers.forEach(clearTimeout); }
+  later(fn, ms) { this.timers.push(setTimeout(fn, ms)); }
+  setState(p) {
+    super.setState(p);
+    if (p && (p.reqs || p.tickets || p.svcs || p.mcfg)) {
+      clearTimeout(this.saveT);
+      this.saveT = setTimeout(() => lsSet(STORE_KEY, { reqs:this.state.reqs, tickets:this.state.tickets, svcs:this.state.svcs, mcfg:this.state.mcfg }), 250);
+    }
+  }
+  fmt(n) { return Number(n).toLocaleString('en-US'); }
+  toggleLang() {
+    const en = window.__getLang() === 'en';
+    window.__setLang(en ? 'ar' : 'en');
+    this.setState({ lang: en ? 'ar' : 'en' });
+    this.say(en ? 'تم التبديل إلى العربية' : 'تم التبديل إلى الإنجليزية');
+  }
+  say(msg) {
+    this.setState({ toast: msg, toastOn: true });
+    clearTimeout(this.toastT);
+    this.toastT = setTimeout(() => this.setState({ toastOn:false }), 2600);
+  }
+  tryCopy(text) { try { navigator.clipboard && navigator.clipboard.writeText(text); } catch (e) {} }
+  flash(key) { this.setState({ copied:key }); this.later(() => this.setState({ copied:0 }), 1800); }
+  cu() { const s = this.state, u = s.users.find((x) => x.email === s.cur) || GUEST; return u.role === 'admin' && !u.verified ? Object.assign({}, u, { verified:true }) : u; }
+  patchUser(email, fn) { this.setState({ users: this.state.users.map((u) => u.email === email ? Object.assign({}, u, typeof fn === 'function' ? fn(u) : fn) : u) }); }
+  notify(email, text) {
+    const n = { id:'n' + Date.now() + Math.random().toString(16).slice(2, 6), text, date:stamp(new Date()), read:false };
+    this.patchUser(email, (u) => ({ notifs:[n].concat(u.notifs || []) }));
+  }
+  perm(u) {
+    if (u.role === 'admin') return { dep:true, ver:true, ord:true, sup:true, prod:true, team:true, cfg:true };
+    return { dep:u.job === 'wallet', ver:false, ord:u.job === 'orders', sup:u.job === 'support', prod:false, team:false, cfg:false };
+  }
+  firstTab(u) { const p = this.perm(u); return (p.dep || p.ver || p.ord) ? 'req' : (p.sup ? 'sup' : 'set'); }
+  firstChip(u) { const p = this.perm(u); return p.dep ? 'dep' : (p.ver ? 'ver' : 'ord'); }
+  svc(id) { return this.state.svcs.find((s) => s.id === id) || this.state.svcs[0] || SERVICES[0]; }
+  openSvc(id) {
+    const x = this.svc(id);
+    if (x.needVerify && !this.cu().verified) {
+      this.say('هذه الخدمة تتطلب توثيق الحساب أولاً');
+      this.setState({ sub:'verify', vstep:0 });
+      return;
+    }
+    this.uid = ''; this.setState({ svcId:id, pack:1, svcLoading:false, sheet:'svc', uidText:'' });
+  }
+  readImg(file, cb) {
+    if (!file) return;
+    const fr = new FileReader();
+    fr.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const k = Math.min(1, 900 / Math.max(img.width, img.height));
+        const w = Math.round(img.width * k), h = Math.round(img.height * k);
+        const c = document.createElement('canvas'); c.width = w; c.height = h;
+        c.getContext('2d').drawImage(img, 0, 0, w, h);
+        cb(c.toDataURL('image/jpeg', 0.72));
+      };
+      img.onerror = () => this.say('تعذّر قراءة الصورة، جرّب صورة أخرى');
+      img.src = fr.result;
+    };
+    fr.readAsDataURL(file);
+  }
+  onFile(setter) {
+    return (e) => {
+      const f = e.target.files && e.target.files[0];
+      this.readImg(f, (url) => { setter(url); this.say('تم التقاط الصورة'); });
+      try { e.target.value = ''; } catch (x) {}
+    };
+  }
+  authFail(msg) { this.setState({ authShake:true }); this.later(() => this.setState({ authShake:false }), 500); this.say(msg); }
+  async doLogin() {
+    const s = this.state;
+    if (s.logging) return;
+    const email = s.fEmail.trim().toLowerCase();
+    if (!EMAIL_RE.test(email)) return this.authFail('اكتب بريداً إلكترونياً صحيحاً');
+    if (!s.fPass) return this.authFail('اكتب كلمة المرور');
+    this.setState({ logging:true });
+    try { await window.firebaseAuth.signInWithEmailAndPassword(email, s.fPass); }
+    catch (err) {
+      this.setState({ logging:false });
+      const msg = err.code === 'auth/user-not-found' || err.code === 'auth/invalid-credential'
+        ? 'هذا البريد غير مسجل أو كلمة المرور غير صحيحة. أنشئ حساباً أولاً.'
+        : err.code === 'auth/too-many-requests' ? 'محاولات كثيرة. حاول لاحقاً.' : 'تعذر تسجيل الدخول. تحقق من البريد وكلمة المرور.';
+      this.authFail(msg);
+    }
+  }
+  enter(u) {
+    const staff = u.role === 'admin' || u.role === 'staff';
+    this.uid = '';
+    this.setState({ logging:false, cur:u.email, screen: staff ? 'admin' : 'main', tab:'home', sub:null, sheet:null,
+      atab: this.firstTab(u), rtab: this.firstChip(u), pEmail:u.email, pOld:'', pNew:'', pNew2:'', pMsg:'', confirmReset:false, dstep:0 });
+  }
+  async doSignup() {
+    const s = this.state;
+    if (s.logging) return;
+    const name = s.fName.trim(), email = s.fEmail.trim().toLowerCase();
+    if (name.length < 2) return this.authFail('اكتب اسمك الكامل');
+    if (!EMAIL_RE.test(email)) return this.authFail('اكتب بريداً إلكترونياً صحيحاً');
+    if (s.fPass.length < 6) return this.authFail('كلمة المرور يجب ألا تقل عن 6 أحرف');
+    if (s.fPass !== s.fPass2) return this.authFail('كلمتا المرور غير متطابقتين');
+    this.setState({ logging:true });
+    try {
+      const credential = await window.firebaseAuth.createUserWithEmailAndPassword(email, s.fPass);
+      await credential.user.updateProfile({ displayName:name });
+      const welcome = [{ id:'n' + Date.now(), text:'أهلاً بك في Alliiup! ابدأ باستخدام خدمات المتجر.', date:stamp(new Date()), read:false }];
+      await window.firebaseDb.collection('users').doc(credential.user.uid).set({
+        uid:credential.user.uid, email, name, role:'customer', job:null, banned:false, verified:false,
+        balance:0, deposited:0, items:[], notifs:welcome, createdAt:firebase.firestore.FieldValue.serverTimestamp()
+      });
+      const u = mkUser({ uid:credential.user.uid, email, name, role:'customer', notifs:welcome }, 0);
+      this.state.users = [u]; this.enter(u); this.say('تم إنشاء حسابك بنجاح');
+    } catch (err) {
+      this.setState({ logging:false });
+      const msg = err.code === 'auth/email-already-in-use' ? 'هذا البريد مسجل بالفعل، سجّل الدخول.'
+        : err.code === 'auth/weak-password' ? 'كلمة المرور ضعيفة. استخدم 6 أحرف على الأقل.'
+        : 'تعذر إنشاء الحساب. تحقق من إعدادات Firebase وحاول مجدداً.';
+      this.authFail(msg);
+    }
+  }
+  async logout() {
+    try { await window.firebaseAuth.signOut(); } catch (err) { console.error(err); }
+    this.uid = '';
+    this.setState({ screen:'login', cur:null, users:[], sub:null, sheet:null, tab:'home', authMode:'login',
+      fPass:'', fEmail:'', remember:false, fPass2:'', fName:'', showPw:false });
+  }
+
+  /* ---------- deposits / verification / orders (customer side) ---------- */
+  submitDeposit() {
+    const s = this.state;
+    if (s.depLoading) return;
+    this.setState({ depLoading:true });
+    this.later(() => {
+      const st = this.state, u = this.cu(), m = st.mcfg[st.dm];
+      const now = new Date();
+      const fee = Math.round(st.dAmt * 0.015), net = st.dAmt - fee;
+      const ref = 'DEP-' + now.getFullYear() + pad(now.getMonth()+1) + pad(now.getDate()) + '-' + Math.random().toString(16).slice(2,10).toUpperCase();
+      const last = { amt:st.dAmt, fee, net, ref, txn:st.dTxn.trim(), d0:stamp(now), d1:stamp(new Date(now.getTime() + 3*60000)), gw:m.name };
+      const req = { id:'q' + Date.now(), type:'dep', email:u.email, user:u.name, line:m.name, amount:st.dAmt, net, ref, txn:last.txn, img:st.dProofImg, date:last.d0, status:'pending' };
+      this.patchUser(u.email, (x) => ({ items:[{ id:Date.now(), title:'إيداع في المحفظة', ref, date:last.d0, amount:net, st:'rev', kind:'dep' }].concat(x.items) }));
+      this.setState({ depLoading:false, sub:'success', last, dstep:0, dAmt:0, dAmtInput:'', dTxn:'', dProofImg:null, dAgree:false, reqs:[req].concat(st.reqs) });
+    }, 1200);
+  }
+  submitVerify(fail) {
+    const s = this.state, u = this.cu();
+    if (s.vLoading) return;
+    if (u.balance < 5000) { fail('الرصيد غير كافٍ لرسوم التوثيق، اشحن محفظتك أولاً'); return; }
+    this.setState({ vLoading:true });
+    this.later(() => {
+      const st = this.state, now = new Date();
+      const ref = 'VER-' + now.getFullYear() + pad(now.getMonth()+1) + pad(now.getDate()) + '-' + Math.random().toString(16).slice(2,10).toUpperCase();
+      const vinfo = { doc:VDOCS[Math.max(0, st.vdoc)], name:st.vName.trim(), no:st.vNo.trim(), dob:st.vDob, p1:st.vP1, p2:st.vdoc === 1 ? null : st.vP2, face:st.vFace };
+      const nz = (v) => String(v || '').replace(/[\s-]/g, '').toLowerCase();
+      const dup = [];
+      st.users.forEach((x) => { if (x.email !== u.email && x.vinfo && nz(x.vinfo.no) === nz(vinfo.no) && dup.indexOf(x.email) < 0) dup.push(x.email); });
+      st.reqs.forEach((x) => { if (x.type === 'ver' && x.email !== u.email && x.status !== 'no' && x.vinfo && nz(x.vinfo.no) === nz(vinfo.no) && dup.indexOf(x.email) < 0) dup.push(x.email); });
+      const req = { id:'q' + Date.now(), type:'ver', email:u.email, user:u.name, line:vinfo.doc, amount:5000, net:0, ref, date:stamp(now), status:'pending', vinfo, dupOf:dup };
+      this.patchUser(u.email, (x) => ({ vpending:true, vinfo, balance:x.balance - 5000, items:[{ id:Date.now(), title:'رسوم توثيق الحساب', ref, date:stamp(now), amount:5000, st:'rev', kind:'ord' }].concat(x.items) }));
+      this.setState({ vLoading:false, vstep:6, reqs:[req].concat(st.reqs), vP1:null, vP2:null, vFace:null, vName:'', vNo:'', vDob:'' });
+    }, 1400);
+  }
+  confirmService() {
+    const s = this.state, u = this.cu();
+    if (s.svcLoading) return;
+    const sv = this.svc(s.svcId), pk = sv.packs[Math.min(s.pack, sv.packs.length - 1)], price = pk[1];
+    const fail = (m) => { this.setState({ svcShake:true }); this.later(() => this.setState({ svcShake:false }), 500); this.say(m); };
+    if (sv.needVerify && !u.verified) { fail('هذه الخدمة تتطلب توثيق الحساب'); return; }
+    if (!s.uidText.trim()) { fail('أدخل معرّف الحساب أولاً'); return; }
+    if (price > u.balance) { fail('الرصيد غير كافٍ، اشحن محفظتك أولاً'); return; }
+    this.setState({ svcLoading:true });
+    this.later(() => {
+      const st = this.state, now = new Date();
+      const ref = 'ORD-' + now.getFullYear() + pad(now.getMonth()+1) + pad(now.getDate()) + '-' + Math.random().toString(16).slice(2,10).toUpperCase();
+      const req = { id:'q' + Date.now(), type:'ord', email:u.email, user:u.name, line:sv.name + ' · ' + pk[0], amount:price, net:0, ref, target:st.uidText.trim(), date:stamp(now), status:'pending' };
+      this.patchUser(u.email, (x) => ({ balance:x.balance - price, items:[{ id:Date.now(), title:sv.name, ref, date:stamp(now), amount:price, st:'rev', kind:'ord' }].concat(x.items) }));
+      this.setState({ svcLoading:false, sheet:null, reqs:[req].concat(st.reqs) });
+      this.say('تم إرسال طلبك وهو قيد التنفيذ');
+    }, 1200);
+  }
+
+  /* ---------- admin / staff ---------- */
+  decide(id, ok) {
+    const st = this.state, me = this.cu(), r = st.reqs.find((x) => x.id === id);
+    if (!r || r.status !== 'pending') return;
+    if (!this.perm(me)[r.type]) { this.say('ليست لديك صلاحية لهذا الطلب'); return; }
+    this.setState({ reqs: st.reqs.map((x) => x.id === id ? Object.assign({}, x, { status: ok ? 'ok' : 'no', by:me.name, decided:stamp(new Date()) }) : x) });
+    const setItem = (u) => u.items.map((x) => x.ref === r.ref ? Object.assign({}, x, { st: ok ? 'ok' : 'rej' }) : x);
+    if (r.type === 'dep') {
+      this.patchUser(r.email, (u) => Object.assign({ items:setItem(u) }, ok ? { balance:u.balance + r.net, deposited:u.deposited + r.amount } : {}));
+      this.notify(r.email, ok ? 'تمت الموافقة على إيداعك وأُضيف ' + this.fmt(r.net) + ' ج.س إلى محفظتك.' : 'تم رفض طلب الإيداع (' + r.ref + '). تواصل مع الدعم إن كان هناك خطأ.');
+    } else if (r.type === 'ver') {
+      this.patchUser(r.email, (u) => Object.assign({ items:setItem(u), vpending:false }, ok ? { verified:true } : { balance:u.balance + 5000 }));
+      this.notify(r.email, ok ? 'تم توثيق حسابك! فُتحت لك جميع الخدمات وطرق الإيداع.' : 'تم رفض طلب التوثيق وأُعيدت الرسوم 5,000 ج.س إلى محفظتك.');
+    } else {
+      this.patchUser(r.email, (u) => Object.assign({ items:setItem(u) }, ok ? {} : { balance:u.balance + r.amount }));
+      this.notify(r.email, ok ? 'تم تنفيذ طلبك: ' + r.line + '.' : 'تعذّر تنفيذ طلبك (' + r.line + ') وأُعيد المبلغ إلى محفظتك.');
+    }
+    this.say(ok ? 'تمت الموافقة على الطلب' : 'تم رفض الطلب');
+  }
+  upd(id, fn) { this.setState({ svcs: this.state.svcs.map((x) => x.id === id ? fn(x) : x) }); }
+  setPrice(id, j, v, typing) {
+    const val = typing ? Math.min(9999999, Math.max(0, v)) : Math.min(9999999, Math.max(100, v));
+    this.upd(id, (x) => Object.assign({}, x, { packs: x.packs.map((k, i) => i === j ? [k[0], val] : k) }));
+    if (!typing) this.say('تم تعديل السعر إلى ' + this.fmt(val) + ' ج.س');
+  }
+  updM(i, patch) { this.setState({ mcfg: this.state.mcfg.map((m, k) => k === i ? Object.assign({}, m, patch) : m) }); }
+  setJob(email, job) {
+    this.patchUser(email, { role:'staff', job });
+    this.notify(email, 'تم تعيينك: ' + jobName(job) + '. سجّل الخروج ثم الدخول لتفتح لوحة العمل.');
+    this.say('تم التعيين: ' + jobName(job));
+  }
+  fire(email) { this.patchUser(email, { role:'customer', job:null }); this.notify(email, 'تم إنهاء تعيينك كموظف، عاد حسابك حساب عميل.'); this.say('تمت إزالة الصلاحيات'); }
+  addMsg(id, from, text, status) {
+    const me = this.cu();
+    this.setState({ tickets: this.state.tickets.map((t) => t.id === id ? Object.assign({}, t, { status, msgs:t.msgs.concat([{ from, name: from === 'staff' ? me.name : t.user, text, date:stamp(new Date()) }]) }) : t) });
+  }
+  saveEmail() {
+    const s = this.state, me = this.cu(), nw = s.pEmail.trim().toLowerCase();
+    if (!EMAIL_RE.test(nw)) return this.setState({ pMsg:'اكتب بريداً صحيحاً' });
+    if (nw === me.email) return this.setState({ pMsg:'هذا هو بريدك الحالي' });
+    if (s.users.some((x) => x.email === nw)) return this.setState({ pMsg:'هذا البريد مستخدم لحساب آخر' });
+    const old = me.email;
+    this.setState({
+      users: s.users.map((x) => x.email === old ? Object.assign({}, x, { email:nw }) : x),
+      reqs: s.reqs.map((x) => x.email === old ? Object.assign({}, x, { email:nw }) : x),
+      tickets: s.tickets.map((x) => x.email === old ? Object.assign({}, x, { email:nw }) : x),
+      cur:nw, pMsg:'تم تغيير البريد إلى ' + nw
+    });
+    const rem = lsGet(SAVED_KEY); if (rem && rem.email === old) lsSet(SAVED_KEY, { email:nw });
+    this.say('تم تغيير البريد الإلكتروني');
+  }
+  savePass() {
+    const s = this.state, me = this.cu();
+    if (s.pOld !== me.pass) return this.setState({ pMsg:'كلمة المرور الحالية غير صحيحة' });
+    if (s.pNew.length < 6) return this.setState({ pMsg:'كلمة المرور الجديدة يجب ألا تقل عن 6 أحرف' });
+    if (s.pNew !== s.pNew2) return this.setState({ pMsg:'كلمتا المرور الجديدتان غير متطابقتين' });
+    this.patchUser(me.email, { pass:s.pNew });
+    const rem = lsGet(SAVED_KEY); if (rem && rem.email === me.email) lsSet(SAVED_KEY, { email:me.email });
+    this.setState({ pOld:'', pNew:'', pNew2:'', pMsg:'تم تغيير كلمة المرور' });
+    this.say('تم تغيير كلمة المرور');
+  }
+  resetAll() {
+    if (!this.state.confirmReset) { this.setState({ confirmReset:true }); this.say('اضغط مرة أخرى للتأكيد، سيُمسح كل شيء'); return; }
+    lsDel(STORE_KEY); lsDel(SAVED_KEY);
+    this.setState({ users:seedUsers(), reqs:seedReqs(), tickets:seedTickets(), mcfg:METHODS_DEFAULT.map((m) => Object.assign({}, m)),
+      svcs:SERVICES.map((x) => Object.assign({ active:true, needVerify: x.id === 'usdt' || x.id === 'sona', packs: PACKS.map((p) => p.slice()) }, x)),
+      screen:'login', cur:null, confirmReset:false, fEmail:'', fPass:'', remember:false });
+    this.say('أُعيدت البيانات التجريبية');
+  }
+
+  /* ---------- حظر الحسابات (للمدير فقط) ---------- */
+  banAccount(email, ban) {
+    const me = this.cu();
+    if (me.role !== 'admin') { this.say('الحظر للمدير فقط'); return; }
+    const t = this.state.users.find((x) => x.email === email);
+    if (!t || t.role === 'admin' || t.email === me.email) { this.say('لا يمكن حظر هذا الحساب'); return; }
+    this.patchUser(email, { banned: !!ban });
+    this.setState({ banAsk:null });
+    this.say(ban ? 'تم حظر الحساب ولن يستطيع تسجيل الدخول' : 'تم رفع الحظر عن الحساب');
+  }
+  askBan(email) {
+    const t = this.state.users.find((x) => x.email === email);
+    if (t && t.banned) return this.banAccount(email, false);
+    if (this.state.banAsk === email) return this.banAccount(email, true);
+    this.setState({ banAsk:email });
+    this.later(() => { if (this.state.banAsk === email) this.setState({ banAsk:null }); }, 4000);
+  }
+
+  /* ---------- اختيار تاريخ الميلاد ---------- */
+  dobStr(y, m, d) { return y + '-' + pad(m) + '-' + pad(d); }
+  dobText(str) { const a = String(str).split('-'); if (a.length !== 3) return str; return Number(a[2]) + ' ' + MONTHS[Number(a[1]) - 1] + ' ' + a[0]; }
+  age(str) { const a = str.split('-').map(Number), n = new Date(); let g = n.getFullYear() - a[0]; if (n.getMonth() + 1 < a[1] || (n.getMonth() + 1 === a[1] && n.getDate() < a[2])) g--; return g; }
+  openDob() {
+    const a = (this.state.vDob || '2000-01-01').split('-').map(Number);
+    this.setState({ pdY:a[0], pdM:a[1], pdD:a[2], sheet:'dob' });
+    this.later(() => { document.querySelectorAll('.wcol').forEach((col) => { const el = col.querySelector('.wi.on'); if (el) col.scrollTop = el.offsetTop - col.clientHeight / 2 + el.clientHeight / 2; }); }, 120);
+  }
+  pickDob(k, v) {
+    const s = this.state, p = { pdY:s.pdY, pdM:s.pdM, pdD:s.pdD };
+    p[k] = v;
+    const max = new Date(p.pdY, p.pdM, 0).getDate();
+    if (p.pdD > max) p.pdD = max;
+    this.setState(p);
+  }
+  dobCols() {
+    const s = this.state, now = new Date().getFullYear();
+    const max = new Date(s.pdY, s.pdM, 0).getDate();
+    const years = [], days = [];
+    for (let y = now - 16; y >= now - 90; y--) years.push(y);
+    for (let d = 1; d <= max; d++) days.push(d);
+    const mk = (title, list, key, cur, fmt) => ({ title, items: list.map((v) => ({ txt: fmt ? fmt(v) : String(v), cls: v === cur ? 'wi on' : 'wi', tap: () => this.pickDob(key, v) })) });
+    return [mk('اليوم', days, 'pdD', s.pdD), mk('الشهر', [1,2,3,4,5,6,7,8,9,10,11,12], 'pdM', s.pdM, (m) => MONTHS[m - 1]), mk('السنة', years, 'pdY', s.pdY)];
+  }
+  confirmDob() {
+    const s = this.state, str = this.dobStr(s.pdY, s.pdM, s.pdD);
+    if (this.age(str) < 18) { this.say('يجب ألا يقل العمر عن 18 سنة'); return; }
+    this.setState({ vDob:str, sheet:null });
+  }
+
+  renderVals() {
+    const s = this.state;
+    const u = this.cu();
+    const P = this.perm(u);
+    const sv = this.svc(s.svcId);
+    const h = new Date().getHours();
+    const name = u.name || 'ضيف';
+    const unread = (u.notifs || []).filter((n) => !n.read).length;
+    const mkSvc = (x, i) => ({ name:x.name, d:x.d, grad:GRADS[x.g % GRADS.length], delay:i*55, locked: !!x.needVerify && !u.verified, open:() => this.openSvc(x.id) });
+    const q = s.sQuery.trim();
+    const activeSvcs = s.svcs.filter((x) => x.active);
+    const svcList = activeSvcs.filter((x) => (s.cat === 'all' || x.cat === s.cat) && (!q || x.name.indexOf(q) > -1)).map(mkSvc);
+    const hq = s.hQuery.trim();
+    const hist = u.items.filter((x) => !hq || (x.title + x.ref + x.amount + x.date).indexOf(hq) > -1).map((x, i) => {
+      const ok = x.st === 'ok', isOpen = s.open === x.id;
+      return {
+        title:x.title, ref:x.ref, date:x.date, d:x.kind === 'dep' ? ICON.wallet : ICON.game,
+        amountText:this.fmt(x.amount) + '.00', delay:i*70,
+        chipText: ok ? 'تمت الموافقة' : (x.st === 'rej' ? 'مرفوض' : 'قيد المراجعة'),
+        chipBg: ok ? '#1f3a2a' : (x.st === 'rej' ? '#3a1c20' : '#3b2f14'), chipFg: ok ? '#7fdc98' : (x.st === 'rej' ? '#ff8a8a' : '#ffc766'),
+        rot: isOpen ? 'rotate(180deg)' : 'rotate(0deg)', rows: isOpen ? '1fr' : '0fr',
+        toggle:() => this.setState({ open: isOpen ? null : x.id })
+      };
+    });
+    const mkRows = (arr) => arr.map((r, i) => Object.assign({}, r, { bd: i === arr.length - 1 ? '0' : '1px solid #2b2b35' }));
+    const tabNames = ['home','services','history','settings'];
+    const tabDefs = [['home','الرئيسية',ICON.home],['services','الخدمات',ICON.grid],['history','السجل',ICON.receipt],['settings','الإعدادات',ICON.sliders]];
+    const L = s.last || { amt:0, fee:0, net:0, ref:'', txn:'', d0:'', d1:'', gw:'' };
+    const score = Math.min(100, 35 + (s.twofa ? 35 : 0) + (s.applock ? 20 : 0) + 10);
+    const lim = (label, max, used) => {
+      const left = Math.max(0, max - used);
+      return { label, max:this.fmt(max), used:this.fmt(used), left:this.fmt(left), pct:Math.max(2, Math.min(100, used / max * 100)).toFixed(1), usedLabel:'المستخدم', leftLabel:'المتبقي' };
+    };
+    const limits = [lim('الإيداع اليومي', 800000, u.deposited), lim('الإيداع الشهري', 10000000, u.deposited), lim('أقصى رصيد للمحفظة', 800000, u.balance)];
+    limits[2].leftLabel = 'يمكن إضافته';
+    limits.forEach((l, i) => { l.bd = i === limits.length - 1 ? '0' : '1px solid #2b2b35'; });
+    const sheetOpen = s.sheet !== null;
+    const meth = s.mcfg[s.dm] || s.mcfg[0];
+    const dMax = Math.min(300000, Math.max(0, 800000 - u.balance));
+    const dOk1 = s.dAmt >= 1000 && s.dAmt <= dMax;
+    const dFee = Math.round(s.dAmt * 0.015);
+    const txnOk = s.dTxn.trim().length >= 4;
+    const failCta = (m) => { this.setState({ ctaShake:true }); this.later(() => this.setState({ ctaShake:false }), 500); this.say(m); };
+    const cp = (k) => (s.copied === k ? ICON.check : ICON.copy);
+    const chip = (st) => st === 'pending' ? ['بانتظار القرار', '#3b2f14', '#ffc766'] : (st === 'ok' ? ['تمت الموافقة', '#1f3a2a', '#7fdc98'] : ['مرفوض', '#3a1c20', '#ff8a8a']);
+    const typeLabel = { dep:'إيداع', ver:'توثيق', ord:'طلب' };
+
+    /* ---- admin: requests ---- */
+    const pend = (type) => s.reqs.filter((x) => x.type === type && x.status === 'pending').length;
+    const openT = s.tickets.filter((x) => x.status === 'open').length;
+    const reqCard = (x, i) => {
+      const c = chip(x.status);
+      const lines = [['البريد', x.email]];
+      const imgs = [];
+      const show = (src, label) => { if (src) imgs.push({ src, label, open:() => this.setState({ viewImg:src }) }); };
+      if (x.type === 'dep') {
+        lines.push(['رقم العملية (من الزبون)', x.txn || '—'], ['المرجع', x.ref], ['الصافي بعد الرسوم', this.fmt(x.net) + ' ج.س']);
+        show(x.img, 'إيصال الإيداع');
+      } else if (x.type === 'ver') {
+        const v = x.vinfo || {};
+        lines.push(['الاسم في المستند', v.name || '—'], ['نوع المستند', v.doc || x.line], [v.doc === VDOCS[1] ? 'رقم الجواز' : 'الرقم الوطني', v.no || '—'], ['تاريخ الميلاد', v.dob ? this.dobText(v.dob) : (v.exp || '—')], ['المرجع', x.ref]);
+        if (x.dupOf && x.dupOf.length) lines.push(['⚠ رقم مكرر', 'مستخدم في: ' + x.dupOf.join('، ')]);
+        show(v.p1, v.doc === VDOCS[1] ? 'صفحة بيانات الجواز' : 'البطاقة (الوجه الأمامي)'); show(v.p2, 'البطاقة (الوجه الخلفي)'); show(v.face, 'صورة الوجه');
+      } else {
+        lines.push(['معرّف الحساب المطلوب شحنه', x.target || '—'], ['المرجع', x.ref]);
+      }
+      if (x.by) lines.push(['تم القرار بواسطة', x.by + ' · ' + (x.decided || '')]);
+      const approveLabel = x.type === 'dep' ? 'قبول وإضافة الرصيد' : (x.type === 'ver' ? 'اعتماد التوثيق' : 'تم تنفيذ الطلب');
+      const rejectLabel = x.type === 'dep' ? 'رفض' : 'رفض واسترداد المبلغ';
+      return { user:x.user, line:x.line, date:x.date, amountText:this.fmt(x.amount), delay:Math.min(i, 8)*50, pending:x.status === 'pending',
+        chipText:c[0], chipBg:c[1], chipFg:c[2], lines: lines.map((a) => ({ k:a[0], v:a[1] })), imgs, noImg: imgs.length === 0 && x.type !== 'ord', approveLabel, rejectLabel,
+        flagged: !!(x.dupOf && x.dupOf.length), canBan: x.type === 'ver' && x.status === 'pending' && this.cu().role === 'admin', rejectBan: () => { this.decide(x.id, false); this.banAccount(x.email, true); },
+        approve:() => this.decide(x.id, true), reject:() => this.decide(x.id, false) };
+    };
+    const sortReq = (a, b) => (a.status === 'pending' ? 0 : 1) - (b.status === 'pending' ? 0 : 1);
+    const reqList = s.reqs.filter((x) => x.type === s.rtab).slice().sort(sortReq).map(reqCard);
+    const chips = [['dep','إيداعات المحفظة'],['ver','التوثيق'],['ord','طلبات الخدمات']].filter((c) => P[c[0]]).map((c) => ({
+      label:c[1], n:pend(c[0]), hasN:pend(c[0]) > 0, cls: s.rtab === c[0] ? 'on' : '', tap:() => this.setState({ rtab:c[0] }) }));
+    const reqPend = (P.dep ? pend('dep') : 0) + (P.ver ? pend('ver') : 0) + (P.ord ? pend('ord') : 0);
+    const stats = [];
+    if (P.dep) stats.push({ n:pend('dep'), label:'إيداعات معلّقة', color:'#ffc766' });
+    if (P.ver) stats.push({ n:pend('ver'), label:'توثيق معلّق', color:'#ffc766' });
+    if (P.ord) stats.push({ n:pend('ord'), label:'طلبات معلّقة', color:'#ffc766' });
+    if (P.sup) stats.push({ n:openT, label:'تذاكر مفتوحة', color:'#ff8a8a' });
+    if (P.prod) stats.push({ n:s.svcs.filter((x) => x.active).length, label:'منتجات فعّالة', color:'#7fdc98' });
+    if (P.team) stats.push({ n:s.users.filter((x) => x.role === 'staff').length, label:'موظفون', color:'#7fdc98' });
+    const showStats = stats.slice(0, 4);
+
+    /* ---- admin: tabs ---- */
+    const allTabs = [
+      ['req','الطلبات',ICON.receipt, P.dep || P.ver || P.ord, reqPend],
+      ['sup','الدعم',ICON.headset, P.sup, openT],
+      ['prod','المنتجات',ICON.grid, P.prod, 0],
+      ['team','الفريق',ICON.user, P.team, 0],
+      ['set','الإعدادات',ICON.sliders, true, 0]
+    ].filter((t) => t[3]);
+    const aTabs = allTabs.map((t) => ({ label:t[1], d:t[2], badge:t[4], hasBadge:t[4] > 0, cls: s.atab === t[0] ? 'on' : '', go:() => { this.setState({ atab:t[0] }); setTimeout(() => { const e = document.getElementById('ascroll'); if (e) e.scrollTop = 0; }, 0); } }));
+    const alerts = [];
+    if (P.dep && pend('dep')) alerts.push({ text:pend('dep') + ' طلب إيداع بانتظار المراجعة', go:() => this.setState({ sheet:null, atab:'req', rtab:'dep' }) });
+    if (P.ver && pend('ver')) alerts.push({ text:pend('ver') + ' طلب توثيق بانتظار المراجعة', go:() => this.setState({ sheet:null, atab:'req', rtab:'ver' }) });
+    if (P.ord && pend('ord')) alerts.push({ text:pend('ord') + ' طلب خدمة بانتظار التنفيذ', go:() => this.setState({ sheet:null, atab:'req', rtab:'ord' }) });
+    if (P.sup && openT) alerts.push({ text:openT + ' تذكرة دعم بانتظار الرد', go:() => this.setState({ sheet:null, atab:'sup' }) });
+    const alertCount = alerts.length ? alerts.reduce((a, b) => a + parseInt(b.text, 10), 0) : 0;
+
+    /* ---- support ---- */
+    const thread = (t) => t.msgs.map((m) => ({ text:m.text, date:m.date, who: m.from === 'staff' ? 'الدعم · ' + m.name : m.name, mine: m.from === 'staff',
+      bg: m.from === 'staff' ? '#14291c' : '#26222f', bc: m.from === 'staff' ? '#1f6b3a' : '#3a3447', al: m.from === 'staff' ? 'flex-end' : 'flex-start' }));
+    const stChip = (st) => st === 'open' ? ['بانتظار الرد', '#3b2f14', '#ffc766'] : (st === 'answered' ? ['تم الرد', '#1f3a2a', '#7fdc98'] : ['مغلقة', '#2a2a33', '#a8a8b8']);
+    const sf = [['all','الكل'],['open','بانتظار الرد'],['answered','تم الرد'],['closed','مغلقة']];
+    const supList = s.tickets.filter((t) => s.sfilter === 'all' || t.status === s.sfilter);
+    const draftOf = (id) => s.drafts[id] || '';
+    const setDraft = (id) => (e) => this.setState({ drafts:Object.assign({}, this.state.drafts, { [id]:e.target.value }) });
+    const clearDraft = (id) => Object.assign({}, this.state.drafts, { [id]:'' });
+    const aTickets = supList.map((t, i) => {
+      const c = stChip(t.status), last = t.msgs[t.msgs.length - 1], isOpen = s.supOpen === t.id;
+      const doSend = (close) => {
+        const txt = draftOf(t.id).trim();
+        if (!txt) { this.say('اكتب الرد أولاً'); return; }
+        this.addMsg(t.id, 'staff', txt, close ? 'closed' : 'answered');
+        this.setState({ drafts:clearDraft(t.id) });
+        this.notify(t.email, 'ردّ الدعم على تذكرتك «' + t.subject + '»: ' + txt.slice(0, 60));
+        this.say(close ? 'تم الرد وإغلاق التذكرة' : 'تم إرسال الرد');
+      };
+      return { user:t.user, email:t.email, subject:t.subject, date:last.date, preview:last.text, delay:Math.min(i, 8)*50,
+        chipText:c[0], chipBg:c[1], chipFg:c[2], thread:thread(t), draft:draftOf(t.id), onDraft:setDraft(t.id),
+        rows: isOpen ? '1fr' : '0fr', rot: isOpen ? 'rotate(180deg)' : 'rotate(0deg)', toggle:() => this.setState({ supOpen: isOpen ? null : t.id }),
+        canReply: t.status !== 'closed', isClosed: t.status === 'closed',
+        sendOnly:() => doSend(false), sendClose:() => doSend(true),
+        closeIt:() => { this.setState({ tickets:this.state.tickets.map((x) => x.id === t.id ? Object.assign({}, x, { status:'closed' }) : x) }); this.say('تم إغلاق التذكرة'); },
+        reopen:() => { this.setState({ tickets:this.state.tickets.map((x) => x.id === t.id ? Object.assign({}, x, { status:'open' }) : x) }); this.say('أُعيد فتح التذكرة'); } };
+    });
+    const supFilters = sf.map((f) => ({ label:f[1], n: f[0] === 'all' ? s.tickets.length : s.tickets.filter((t) => t.status === f[0]).length, cls: s.sfilter === f[0] ? 'on' : '', tap:() => this.setState({ sfilter:f[0] }) }));
+    const myT = s.tickets.filter((t) => t.email === u.email).map((t, i) => {
+      const c = stChip(t.status), isOpen = s.supSel === t.id;
+      return { subject:t.subject, date:t.msgs[t.msgs.length - 1].date, delay:Math.min(i, 8)*50, chipText: t.status === 'open' ? 'قيد المعالجة' : c[0], chipBg:c[1], chipFg:c[2],
+        thread:thread(t), rows: isOpen ? '1fr' : '0fr', rot: isOpen ? 'rotate(180deg)' : 'rotate(0deg)', toggle:() => this.setState({ supSel: isOpen ? null : t.id }),
+        canReply: t.status !== 'closed', draft:draftOf(t.id), onDraft:setDraft(t.id),
+        send:() => {
+          const txt = draftOf(t.id).trim();
+          if (!txt) { this.say('اكتب ردك أولاً'); return; }
+          this.addMsg(t.id, 'user', txt, 'open');
+          this.setState({ drafts:clearDraft(t.id) });
+          this.say('أُرسل ردك إلى الدعم');
+        } };
+    });
+
+    /* ---- team ---- */
+    const jobChips = (email, cur) => JOBS.map((j) => ({ label:j[1], cls: cur === j[0] ? 'on' : '', tap:() => this.setJob(email, j[0]) }));
+    const staffRows = s.users.filter((x) => x.role === 'staff').map((x, i) => ({
+      name:x.name, email:x.email, jobLabel:jobName(x.job), delay:i*50, chips:jobChips(x.email, x.job), fire:() => this.fire(x.email), banned:!!x.banned, ban:() => this.askBan(x.email), banLabel: x.banned ? 'رفع الحظر' : (s.banAsk === x.email ? 'تأكيد الحظر؟' : 'حظر الحساب'), banBg: x.banned ? '#1f3a2a' : '#3a1c20', banFg: x.banned ? '#7fdc98' : '#ff8a8a',
+      rows: s.tOpen === x.email ? '1fr' : '0fr', toggle:() => this.setState({ tOpen: s.tOpen === x.email ? null : x.email }), btn: s.tOpen === x.email ? 'تم' : 'تغيير الوظيفة' }));
+    const regRows = s.users.filter((x) => x.role === 'customer').map((x, i) => ({
+      name:x.name, email:x.email, date:x.date, verified:x.verified, banned:!!x.banned, ban:() => this.askBan(x.email), banLabel: x.banned ? 'رفع الحظر' : (s.banAsk === x.email ? 'تأكيد الحظر؟' : 'حظر الحساب'), banBg: x.banned ? '#1f3a2a' : '#3a1c20', banFg: x.banned ? '#7fdc98' : '#ff8a8a', delay:Math.min(i, 10)*40, chips:jobChips(x.email, null),
+      rows: s.tOpen === x.email ? '1fr' : '0fr', toggle:() => this.setState({ tOpen: s.tOpen === x.email ? null : x.email }), btn: s.tOpen === x.email ? 'إغلاق' : 'تعيين موظف' }));
+
+    return {
+      acc: s.acc,
+      isLogin: s.screen === 'login', isMain: s.screen === 'main', isAdmin: s.screen === 'admin',
+      ctaShk: s.ctaShake ? 'shk' : '',
+
+      /* ---------- login / signup ---------- */
+      authLogin: s.authMode === 'login', authSignup: s.authMode === 'signup',
+      authTitle: s.authMode === 'login' ? 'مرحباً بعودتك' : 'إنشاء حساب جديد',
+      authShk: s.authShake ? 'shk' : '',
+      fName: s.fName, fEmail: s.fEmail, fPass: s.fPass, fPass2: s.fPass2,
+      onFName: (e) => this.setState({ fName:e.target.value }), onFEmail: (e) => this.setState({ fEmail:e.target.value }),
+      onFPass: (e) => this.setState({ fPass:e.target.value }), onFPass2: (e) => this.setState({ fPass2:e.target.value }),
+      pwType: s.showPw ? 'text' : 'password', eyeD: s.showPw ? ICON.eye : ICON.eyeOff, togglePw: () => this.setState({ showPw: !s.showPw }),
+      rememberCls: s.remember ? 'on' : '', toggleRemember: () => this.setState({ remember: !s.remember }),
+      logging: s.logging, loginLabel: s.logging ? 'جارٍ تسجيل الدخول…' : 'تسجيل الدخول', signupLabel: s.logging ? 'جارٍ إنشاء الحساب…' : 'إنشاء الحساب',
+      doLogin: () => this.doLogin(), doSignup: () => this.doSignup(),
+      goSignup: () => this.setState({ authMode:'signup' }), goLogin: () => this.setState({ authMode:'login' }),
+      toastLang: () => this.toggleLang(),
+      dir: (window.__getLang && window.__getLang() === 'en') ? 'ltr' : 'rtl',
+      langBtn: (window.__getLang && window.__getLang() === 'en') ? 'العربية' : 'English',
+      toastForgot: () => { const email = (this.state.fEmail || '').trim(); const msg = 'مرحباً، أحتاج مساعدة في استعادة حساب Ali Store.' + (email ? ' البريد الإلكتروني: ' + email : ''); window.open('https://wa.me/201557368974?text=' + encodeURIComponent(msg), '_blank', 'noopener'); },
+      toastGoogle: () => this.say('الدخول عبر Google غير متاح في هذا النموذج'),
+
+      /* ---------- customer: home ---------- */
+      greet: h < 12 ? 'صباح الخير' : 'مساء الخير', name, initial: (window.__tr ? window.__tr(name) : name).charAt(0), emailText: u.email, joinDate: (u.date || '').slice(0, 10),
+      tabHome: s.tab === 'home', tabServices: s.tab === 'services', tabHistory: s.tab === 'history', tabSettings: s.tab === 'settings',
+      tabIdx: tabNames.indexOf(s.tab),
+      tabs: tabDefs.map((t) => ({ label:t[1], d:t[2], cls: s.tab === t[0] ? 'on' : '', go:() => this.setState({ tab:t[0], open:null }) })),
+      unread: unread > 9 ? '9+' : String(unread), badgeCls: unread ? '' : 'off',
+      ringBell: () => {
+        const ids = (u.notifs || []).filter((n) => !n.read).map((n) => n.id);
+        this.setState({ sheet:'inbox', unreadAtOpen:ids });
+        if (ids.length) this.patchUser(u.email, (x) => ({ notifs:x.notifs.map((n) => Object.assign({}, n, { read:true })) }));
+      },
+      inbox: (u.notifs || []).slice(0, 30).map((n) => ({ text:n.text, date:n.date, cls: s.unreadAtOpen.indexOf(n.id) > -1 ? 'new' : '' })),
+      noInbox: (u.notifs || []).length === 0,
+      balanceText: this.fmt(u.balance) + ' ج.س', balCls: s.hideBal ? 'hid' : '', balEyeD: s.hideBal ? ICON.eyeOff : ICON.eye,
+      toggleBal: () => this.setState({ hideBal: !s.hideBal }),
+      openDeposit: () => this.setState({ sub:'dep', dstep:0, sheet:null }),
+      goServices: () => this.setState({ tab:'services' }),
+      featured: ['usdt','sona','pubg'].map((id) => activeSvcs.find((x) => x.id === id)).filter(Boolean).concat(activeSvcs.filter((x) => ['usdt','sona','pubg'].indexOf(x.id) < 0)).slice(0, 3).map((x, i) => mkSvc(x, i)),
+      wide: mkSvc(activeSvcs.find((x) => x.id === 'ff') || activeSvcs[0] || SERVICES[1], 4),
+      copyLabel: s.copied === 1 ? 'تم النسخ ✓' : 'شارك الكود', refCode: u.ref,
+      copyInvite: () => { this.tryCopy(u.ref); this.flash(1); this.say('تم نسخ كود الإحالة'); },
+
+      /* services / history */
+      cats: CATS.map((c) => ({ label:c[1], cls: s.cat === c[0] ? 'on' : '', tap:() => this.setState({ cat:c[0] }) })),
+      svcList, noSvc: svcList.length === 0, onSearch: (e) => this.setState({ sQuery: e.target.value }),
+      hist, noHist: hist.length === 0, onHSearch: (e) => this.setState({ hQuery: e.target.value, open:null }),
+
+      /* settings */
+      walletId: u.wid, walletCopyD: cp(2),
+      copyWallet: () => { this.tryCopy(u.wid); this.flash(2); this.say('تم نسخ رقم المحفظة'); },
+      toastPoints: () => this.say('اجمع النقاط مع كل عملية شحن'),
+      toastVerify: () => this.setState({ sub:'verify', vstep:0 }),
+      verifyTitle: u.verified ? 'حسابك موثّق' : (u.vpending ? 'طلب التوثيق قيد المراجعة' : 'توثيق الحساب'),
+      verifySub: u.verified ? 'جميع الخدمات وطرق الإيداع مفتوحة لحسابك' : u.vpending ? 'بانتظار موافقة الإدارة' : 'وثّق حسابك لفتح كل الخدمات وحدود أعلى',
+      levelText: u.verified ? 'موثّق' : 'عادي',
+      acctRows: mkRows([
+        { label:'الملف الشخصي', d:ICON.user, go:() => this.setState({ sub:'profile' }) },
+        { label:'الأمان', d:ICON.shield, go:() => this.setState({ sub:'security' }) },
+        { label:'مستوى الحساب والحدود', d:ICON.medal, go:() => this.setState({ sub:'limits' }) },
+        { label:'ادعُ أصدقاءك واكسب', d:ICON.gift, go:() => { this.tryCopy(u.ref); this.flash(1); this.say('تم نسخ كود الإحالة، شاركه مع أصدقائك'); } },
+        ...(u.role === 'admin' && u.email === 'alistor025@gmail.com' ? [{ label:'لوحة الإدارة', d:ICON.shield, go:() => this.setState({ screen:'admin', sub:null, sheet:null, atab:'req' }) }] : [])
+      ]),
+      prefRows: mkRows([
+        { label:'اللغة', d:ICON.globe, go:() => this.toggleLang() },
+        { label:'مظهر التطبيق', d:ICON.moon, go:() => this.setState({ sheet:'app' }) },
+        { label:'تخصيص الإشعارات', d:ICON.bell, go:() => this.setState({ sheet:'notif' }) }
+      ]),
+      helpRows: mkRows([
+        { label:'الدعم الفني', d:ICON.headset, go:() => this.setState({ sub:'support', supText:'' }) },
+        { label:'عن التطبيق', d:ICON.info, go:() => this.say('Alliiup — الإصدار 2.0 (نموذج تفاعلي)') }
+      ]),
+      logout: () => this.logout(),
+
+      /* ---------- sub pages ---------- */
+      subSuccess: s.sub === 'success', subProfile: s.sub === 'profile', subSecurity: s.sub === 'security', subLimits: s.sub === 'limits',
+      subDep: s.sub === 'dep', subVerify: s.sub === 'verify', subSupport: s.sub === 'support',
+      closeSub: () => this.setState({ sub:null, tab:'home' }),
+      lastAmt: this.fmt(L.amt), lastFee: this.fmt(L.fee), lastNet: this.fmt(L.net), lastRef: L.ref, lastTxn: L.txn, lastDate: L.d0, lastGw: L.gw,
+      refCopyD: cp(3), copyRef: () => { this.tryCopy(L.ref); this.flash(3); this.say('تم نسخ رقم العملية'); },
+      timeline: [
+        { title:'تم إرسال إشعار الإيداع', text:'وصل طلبك مع رقم العملية والإيصال إلى الإدارة.', time:L.d0, color:'#f59e0b', line:'#4a3a1a', delay:900 },
+        { title:'مراجعة الإدارة', text:'ستطابق الإدارة رقم العملية والإيصال مع المبلغ.', time:L.d1, color:'#f59e0b', line:'#4a3a1a', delay:1150 },
+        { title:'إضافة الرصيد', text:'يُضاف الرصيد إلى محفظتك فور الموافقة وسيصلك إشعار.', time:'بعد الموافقة', color:'#6b7280', line:'transparent', delay:1400 }
+      ],
+      delCls: s.delShake ? 'shk' : '',
+      tryDelete: () => { this.setState({ delShake:true }); this.later(() => this.setState({ delShake:false }), 500); this.say('تواصل مع الدعم الفني لحذف الحساب'); },
+      toastEdit: () => this.setState({ sub:'support', supText:'' }),
+      score, ringOff: (339.3 * (1 - score / 100)).toFixed(1),
+      twofa: s.twofa, twofaCls: s.twofa ? 'on' : '', toggle2fa: () => this.setState({ twofa: !s.twofa }),
+      applock: s.applock, lockCls: s.applock ? 'on' : '', toggleLock: () => this.setState({ applock: !s.applock }),
+      toastPw: () => this.setState({ sub:null, sheet:null }),
+      toastDevices: () => this.say('جهاز واحد متصل: هذا الجهاز'),
+      openNotif: () => this.setState({ sheet:'notif' }), limits,
+
+      /* ---------- customer support ---------- */
+      closeSup: () => this.setState({ sub:null, tab:'settings' }),
+      supText: s.supText, onSup: (e) => this.setState({ supText: e.target.value }),
+      sendSup: () => {
+        const txt = s.supText.trim();
+        if (!txt) return failCta('اكتب رسالتك أولاً');
+        const now = stamp(new Date());
+        const t = { id:'t' + Date.now(), email:u.email, user:u.name, subject:txt.slice(0, 32), date:now, status:'open', msgs:[{ from:'user', name:u.name, text:txt, date:now }] };
+        this.setState({ tickets:[t].concat(s.tickets), supText:'', supSel:t.id });
+        this.say('وصلت رسالتك إلى فريق الدعم');
+      },
+      noMyT: myT.length === 0, myTickets: myT,
+
+      /* ---------- deposit flow ---------- */
+      depLoading: s.depLoading, vLoading: s.vLoading,
+      dBack: () => (s.dstep > 0 ? this.setState({ dstep: s.dstep - 1 }) : this.setState({ sub:null })),
+      dTitle: s.dstep === 0 ? 'تغذية المحفظة' : meth.name,
+      d0: s.dstep === 0, dWiz: s.dstep > 0, d1: s.dstep === 1, d2: s.dstep === 2, d3: s.dstep === 3, d23: s.dstep >= 2,
+      canAdd: this.fmt(Math.max(0, 800000 - u.balance)), dailyLeft: this.fmt(Math.max(0, 800000 - u.deposited)),
+      limRot: s.dLim ? 'rotate(180deg)' : 'rotate(0deg)', limRows: s.dLim ? '1fr' : '0fr', toggleLim: () => this.setState({ dLim: !s.dLim }),
+      methods: s.mcfg.map((m, i) => ({ m, i })).filter((x) => x.m.on).map((x, k) => {
+        const locked = x.m.vo && !u.verified;
+        return { name:x.m.name, d:x.m.d, grad:x.m.grad, delay:140 + k*80, locked, border: locked ? '#6b2c33' : '#2f2f3a',
+          tap:() => { if (locked) { this.say('هذه الطريقة للحسابات الموثّقة فقط'); this.setState({ sub:'verify', vstep:0 }); } else { this.setState({ dm:x.i, dstep:1 }); } } };
+      }),
+      noMethods: s.mcfg.filter((m) => m.on).length === 0,
+      mName: meth.name, mD: meth.d, mGrad: meth.grad,
+      dSteps: ['المبلغ','الإيداع','الإثبات'].map((label, i) => {
+        const done = i < s.dstep - 1, active = i === s.dstep - 1;
+        return { n:i + 1, label, done, todo:!done, bg:(done || active) ? 'var(--ac)' : '#2c2c36', sc: active ? '1.12' : '1',
+          fg:(done || active) ? 'var(--tx)' : '#a8a8b8', flex: i < 2 ? '1 1 0' : '0 0 auto', line: i < 2, fill: i < s.dstep - 1 ? '1' : '0' };
+      }),
+      dAmtInput: s.dAmtInput, dAmtText: this.fmt(s.dAmt),
+      onDAmt: (e) => { const raw = e.target.value.replace(/[^0-9]/g, '').slice(0, 7); this.setState({ dAmtInput: raw ? this.fmt(raw) : '', dAmt: raw ? parseInt(raw, 10) : 0 }); },
+      dChips: [50000, 100000, 250000].map((v) => ({ label:this.fmt(v), cls: s.dAmt === v ? 'on' : '', tap:() => this.setState({ dAmt:v, dAmtInput:this.fmt(v) }) })),
+      dMaxText: this.fmt(dMax), dHintColor: (s.dAmt > 0 && !dOk1) ? '#ff8a8a' : '#a8a8b8',
+      dFeeText: this.fmt(dFee), dNetText: this.fmt(Math.max(0, s.dAmt - dFee)),
+      dEdit: () => this.setState({ dstep:1 }),
+      dAcc: meth.acc, dOwner: meth.owner,
+      accCopyD: cp(4), accCopyLabel: s.copied === 4 ? 'تم' : 'نسخ', nmCopyD: cp(5), nmCopyLabel: s.copied === 5 ? 'تم' : 'نسخ',
+      copyAcc: () => { this.tryCopy(meth.acc); this.flash(4); }, copyNm: () => { this.tryCopy(meth.owner); this.flash(5); },
+      instRot: s.dInst ? 'rotate(180deg)' : 'rotate(0deg)', instRows: s.dInst ? '1fr' : '0fr', toggleInst: () => this.setState({ dInst: !s.dInst }),
+      dTxn: s.dTxn, onDTxn: (e) => this.setState({ dTxn:e.target.value }),
+      noProof: !s.dProofImg, hasProof: !!s.dProofImg, dProofImg: s.dProofImg || '',
+      onProofFile: this.onFile((url) => this.setState({ dProofImg:url })),
+      removeProof: () => this.setState({ dProofImg:null }),
+      viewProof: () => this.setState({ viewImg:s.dProofImg }),
+      agreeCls: s.dAgree ? 'on' : '', toggleAgree: () => this.setState({ dAgree: !s.dAgree }),
+      dCtaLabel: s.depLoading ? 'جارٍ الإرسال…' : ['','التالي: بيانات الإيداع','أودعت المبلغ – التالي: إثبات الدفع','إرسال إشعار الإيداع'][s.dstep],
+      dCtaOp: ((s.dstep === 1 && !dOk1) || (s.dstep === 3 && !(s.dProofImg && s.dAgree && txnOk))) ? '.55' : '1',
+      dCta: () => {
+        if (s.depLoading) return;
+        if (s.dstep === 1) { if (!dOk1) return failCta(s.dAmt > dMax ? 'المبلغ أعلى من الحد المسموح' : 'أدخل مبلغاً لا يقل عن 1,000 ج.س'); this.setState({ dstep:2 }); }
+        else if (s.dstep === 2) this.setState({ dstep:3 });
+        else if (s.dstep === 3) {
+          if (!txnOk) return failCta('اكتب رقم العملية كما يظهر في إيصالك');
+          if (!s.dProofImg) return failCta('أرفق صورة الإيصال أولاً');
+          if (!s.dAgree) return failCta('وافق على الشروط للمتابعة');
+          this.submitDeposit();
+        }
+      },
+
+      /* ---------- verification flow ---------- */
+      vBack: () => (s.vstep === 0 || s.vstep === 6 ? this.setState({ sub:null }) : this.setState({ vstep: s.vstep - 1 })),
+      v0: s.vstep === 0, v1: s.vstep === 1, v2: s.vstep === 2, v3: s.vstep === 3, v4: s.vstep === 4, v5: s.vstep === 5, v6: s.vstep === 6,
+      vWiz: s.vstep >= 1 && s.vstep <= 5, vStepText: 'الخطوة ' + s.vstep + ' من 5',
+      vIntroTitle: u.verified ? 'حسابك موثّق' : (u.vpending ? 'طلبك قيد المراجعة' : 'توثيق الحساب'),
+      vDoneTitle: 'تم إرسال طلب التوثيق', vDoneText: 'تم خصم الرسوم وأُرسل طلبك مع المستندات إلى الإدارة. ستُفتح جميع الخدمات فور اعتماد الطلب وسيصلك إشعار.',
+      vSeg: ['المستند','الصور','البيانات','الوجه','المراجعة'].map((label, i) => ({ label, bg: i < s.vstep ? 'var(--ac2)' : '#2a2433', fg: i === s.vstep - 1 ? 'var(--tx)' : '#a8a8b8' })),
+      vRules: [
+        { t:'المستندات المقبولة: البطاقة القومية / الهوية الوطنية، جواز السفر.' },
+        { t:'أن يكون عمرك 18 سنة أو أكثر.' },
+        { t:'أن يكون المستند سارياً لمدة 30 يوماً على الأقل.' },
+        { t:'مستند أصلي تصوّره الآن بالكاميرا، وكل البيانات واضحة.' }
+      ],
+      vDocs: [
+        { label:'البطاقة القومية / الهوية الوطنية', d:'M3 5h18v14H3z M7 10h4 M7 14h6 M15 10h2' },
+        { label:'جواز السفر', d:ICON.globe }
+      ].map((d, i) => ({ label:d.label, d:d.d, cls: s.vdoc === i ? 'on' : '', tap:() => this.setState({ vdoc:i }) })),
+      vDocName: VDOCS[Math.max(0, s.vdoc)],
+      vPhotos: (s.vdoc === 1 ? [['صفحة بيانات الجواز (التي فيها صورتك واسمك)','vP1']] : [['البطاقة: الوجه الأمامي','vP1'],['البطاقة: الوجه الخلفي','vP2']]).map((p) => {
+        const img = s[p[1]];
+        return { label: img ? 'تم التقاط ' + p[0] : 'تصوير: ' + p[0], sub: img ? 'اضغط لإعادة التصوير' : 'يفتح الكاميرا (أو اختر صورة)', img: img || '', has: !!img, none: !img,
+          onFile: this.onFile((url) => this.setState({ [p[1]]: url })), view:() => this.setState({ viewImg:img }),
+          bc: img ? '#1f6b3a' : '#5a5a70', bs: img ? 'solid' : 'dashed' };
+      }),
+      vNoLabel: s.vdoc === 1 ? 'رقم الجواز' : 'الرقم الوطني', vNoPh: s.vdoc === 1 ? 'رقم الجواز كما في الصفحة' : 'الرقم الوطني كما في البطاقة', vPhotoHint: s.vdoc === 1 ? 'صوّر صفحة البيانات في الجواز فقط (صورة واحدة). تأكد من وضوح كل البيانات.' : 'صوّر البطاقة من الجهتين: الأمامي ثم الخلفي. تأكد من وضوح كل البيانات.',
+      vDobText: s.vDob ? this.dobText(s.vDob) : 'اختر تاريخ الميلاد', vDobHas: !!s.vDob, vDobNone: !s.vDob, openDob: () => this.openDob(),
+      dobCls: s.sheet === 'dob' ? 'open' : '', dobCols: this.dobCols(), dobPreview: this.dobText(this.dobStr(s.pdY, s.pdM, s.pdD)), confirmDob: () => this.confirmDob(),
+      vWarn: 'تنبيه: إدخال رقم وطني أو رقم جواز مزوّر أو مكرر (مستخدم في حساب آخر) يؤدي إلى تعليق حسابك أو حظره نهائياً.',
+      vName: s.vName, onVName: (e) => this.setState({ vName:e.target.value }),
+      vNo: s.vNo, onVNo: (e) => this.setState({ vNo:e.target.value }),
+      faceImg: s.vFace || '', faceOn: !!s.vFace, faceOff: !s.vFace, faceCls: s.vFace ? '' : 'pulse',
+      faceBc: s.vFace ? '#1f6b3a' : '#5a5a70', faceLabel: s.vFace ? 'إعادة الالتقاط' : 'التقاط صورة الوجه',
+      onFaceFile: this.onFile((url) => this.setState({ vFace:url })),
+      balanceText: this.fmt(u.balance) + ' ج.س',
+      vCtaLabel: s.vLoading ? 'جارٍ الإرسال…' : (s.vstep === 0 && (u.verified || u.vpending) ? 'رجوع' : ['ابدأ التوثيق','التالي','التالي','التالي','التالي','إرسال الطلب (5,000 ج.س)','العودة للإعدادات'][s.vstep]),
+      vCtaOp: ((s.vstep === 1 && s.vdoc < 0) || (s.vstep === 2 && !(s.vP1 && (s.vdoc === 1 || s.vP2))) || (s.vstep === 4 && !s.vFace)) ? '.55' : '1',
+      vCta: () => {
+        if (s.vLoading) return;
+        const st = s.vstep;
+        if (st === 0) { if (u.verified || u.vpending) this.setState({ sub:null }); else this.setState({ vstep:1 }); }
+        else if (st === 1) { if (s.vdoc < 0) return failCta('اختر نوع المستند أولاً'); this.setState({ vstep:2 }); }
+        else if (st === 2) { if (!s.vP1) return failCta(s.vdoc === 1 ? 'صوّر صفحة بيانات الجواز أولاً' : 'صوّر الوجه الأمامي للبطاقة أولاً'); if (s.vdoc !== 1 && !s.vP2) return failCta('صوّر الوجه الخلفي للبطاقة أولاً'); this.setState({ vstep:3 }); }
+        else if (st === 3) {
+          if (s.vName.trim().length < 3) return failCta('اكتب الاسم الكامل كما في المستند');
+          if (s.vNo.trim().length < 4) return failCta(s.vdoc === 1 ? 'اكتب رقم الجواز' : 'اكتب الرقم الوطني');
+          if (!s.vDob) return failCta('اختر تاريخ الميلاد'); if (this.age(s.vDob) < 18) return failCta('يجب ألا يقل العمر عن 18 سنة');
+          this.setState({ vstep:4 });
+        }
+        else if (st === 4) { if (!s.vFace) return failCta('التقط صورة الوجه أولاً'); this.setState({ vstep:5 }); }
+        else if (st === 5) this.submitVerify(failCta);
+        else this.setState({ sub:null, tab:'settings' });
+      },
+      vReview: [['الاسم', s.vName.trim() || '—'], [s.vdoc === 1 ? 'رقم الجواز' : 'الرقم الوطني', s.vNo.trim() || '—'], ['تاريخ الميلاد', s.vDob ? this.dobText(s.vDob) : '—']].map((r) => ({ k:r[0], v:r[1] })),
+
+      /* ---------- image viewer ---------- */
+      viewOn: !!s.viewImg, viewImg: s.viewImg || '', closeView: () => this.setState({ viewImg:null }),
+
+      /* ---------- admin / staff ---------- */
+      aRole: u.role === 'admin' ? 'وضع المدير' : jobName(u.job), aName: u.name,
+      canSwitch: u.role === 'admin' || u.role === 'staff', switchLabel: u.role === 'admin' ? 'لوحة التحكم' : 'لوحة العمل',
+      toStore: () => this.setState({ screen:'main', tab:'home', sub:null, sheet:null }),
+      toPanel: () => this.setState({ screen:'admin', sub:null, sheet:null }),
+      aTabs, aN: aTabs.length, aIdx: Math.max(0, aTabs.findIndex((t) => t.cls === 'on')),
+      aStats: showStats.map((t, i) => Object.assign(t, { delay:i*60 })), aCols: Math.max(1, showStats.length),
+      aReq: s.atab === 'req', aSup: s.atab === 'sup', aProd: s.atab === 'prod', aTeam: s.atab === 'team', aSet: s.atab === 'set',
+      rChips: chips, showChips: chips.length > 1,
+      reqList, reqEmpty: reqList.length === 0,
+      aBellN: alertCount ? String(alertCount) : '', aBellCls: alertCount ? '' : 'off',
+      openABell: () => this.setState({ sheet:'abell' }), alerts, noAlerts: alerts.length === 0,
+
+      supFilters, aTickets, supEmpty: aTickets.length === 0,
+
+      newProd: s.newProd, onNewProd: (e) => this.setState({ newProd: e.target.value }),
+      newCats: CATS.filter((c) => c[0] !== 'all').map((c) => ({ label:c[1], cls: s.ncat === c[0] ? 'on' : '', tap:() => this.setState({ ncat:c[0] }) })),
+      addProd: () => {
+        const nm = s.newProd.trim();
+        if (!nm) return failCta('اكتب اسم المنتج أولاً');
+        const p = { id:'p' + Date.now(), name:nm, cat:s.ncat, d:ICON.star, g: s.svcs.length % GRADS.length, active:true, needVerify:false, packs: PACKS.map((p) => p.slice()) };
+        this.setState({ svcs: s.svcs.concat([p]), newProd:'' });
+        this.say('تمت إضافة المنتج وظهر للعملاء');
+      },
+      prodRows: s.svcs.map((p, i) => ({
+        name:p.name, d:p.d, grad:GRADS[p.g % GRADS.length], delay:Math.min(i, 8)*40, op: p.active ? '1' : '.55',
+        catLabel:(CATS.find((c) => c[0] === p.cat) || ['', ''])[1], state: (p.active ? 'ظاهر للعملاء' : 'موقوف') + (p.needVerify ? ' · يتطلب توثيق' : ''), cls: p.active ? 'on' : '',
+        nvCls: p.needVerify ? 'on' : '', nvTog:() => this.upd(p.id, (x) => Object.assign({}, x, { needVerify: !x.needVerify })),
+        tog:() => this.upd(p.id, (x) => Object.assign({}, x, { active: !x.active })),
+        edit:() => this.setState({ aEdit: s.aEdit === p.id ? null : p.id }),
+        cats: CATS.filter((c) => c[0] !== 'all').map((c) => ({ label:c[1], cls: p.cat === c[0] ? 'on' : '', tap:() => this.upd(p.id, (x) => Object.assign({}, x, { cat:c[0] })) })),
+        editLabel: s.aEdit === p.id ? 'تم' : 'تعديل', rows: s.aEdit === p.id ? '1fr' : '0fr',
+        addPack:() => this.upd(p.id, (x) => Object.assign({}, x, { packs: x.packs.concat([['باقة جديدة', 1000]]) })),
+        onName:(e) => this.upd(p.id, (x) => Object.assign({}, x, { name:e.target.value })),
+        packs: p.packs.map((k, j) => ({
+          label:k[0], val:String(k[1]),
+          onLabel:(e) => this.upd(p.id, (x) => Object.assign({}, x, { packs: x.packs.map((q, i2) => i2 === j ? [e.target.value, q[1]] : q) })),
+          del:() => { if (p.packs.length <= 1) { this.say('يجب أن يبقى منتج داخلي واحد على الأقل'); return; } this.upd(p.id, (x) => Object.assign({}, x, { packs: x.packs.filter((q, i2) => i2 !== j) })); },
+          dec:() => this.setPrice(p.id, j, k[1] - 100), inc:() => this.setPrice(p.id, j, k[1] + 100),
+          onVal:(e) => { const v = parseInt(e.target.value.replace(/[^0-9]/g, '') || '0', 10); this.setPrice(p.id, j, v, true); }
+        })),
+        del:() => { this.setState({ svcs: this.state.svcs.filter((x) => x.id !== p.id) }); this.say('تم حذف المنتج'); }
+      })),
+
+      staffRows, noStaff: staffRows.length === 0, regRows, noReg: regRows.length === 0, jobsInfo: JOBS.map((j) => ({ label:j[1], note:j[2] })),
+      regCount: regRows.length,
+
+      pName: u.name, pEmail: s.pEmail, onPEmail: (e) => this.setState({ pEmail:e.target.value, pMsg:'' }), saveEmail: () => this.saveEmail(),
+      pOld: s.pOld, onPOld: (e) => this.setState({ pOld:e.target.value, pMsg:'' }),
+      pNew: s.pNew, onPNew: (e) => this.setState({ pNew:e.target.value, pMsg:'' }),
+      pNew2: s.pNew2, onPNew2: (e) => this.setState({ pNew2:e.target.value, pMsg:'' }),
+      savePass: () => this.savePass(), pMsg: s.pMsg, hasPMsg: !!s.pMsg,
+      isSuper: P.cfg,
+      mcfgRows: s.mcfg.map((m, i) => ({
+        title:m.name, name:m.name, acc:m.acc, owner:m.owner, onCls: m.on ? 'on' : '', voCls: m.vo ? 'on' : '', grad:m.grad, d:m.d,
+        onName:(e) => this.updM(i, { name:e.target.value }), onAcc:(e) => this.updM(i, { acc:e.target.value }), onOwner:(e) => this.updM(i, { owner:e.target.value }),
+        togOn:() => this.updM(i, { on: !m.on }), togVo:() => this.updM(i, { vo: !m.vo }) })),
+      resetLabel: s.confirmReset ? 'اضغط للتأكيد — سيُمسح كل شيء' : 'إعادة البيانات التجريبية', resetData: () => this.resetAll(),
+
+      /* ---------- sheets ---------- */
+      scrimCls: sheetOpen ? 'on' : '', closeSheet: () => this.setState({ sheet:null }),
+      svcCls: s.sheet === 'svc' ? 'open' : '', appCls: s.sheet === 'app' ? 'open' : '', notCls: s.sheet === 'notif' ? 'open' : '',
+      inboxCls: s.sheet === 'inbox' ? 'open' : '', abellCls: s.sheet === 'abell' ? 'open' : '',
+      curName: sv.name, curD: sv.d, curGrad: GRADS[sv.g % GRADS.length],
+      uidText: s.uidText, onUid: (e) => this.setState({ uidText:e.target.value }),
+      packs: sv.packs.map((p, i) => ({ label:p[0], priceText:this.fmt(p[1]), cls: Math.min(s.pack, sv.packs.length - 1) === i ? 'on' : '', tap:() => this.setState({ pack:i }) })),
+      svcLoading: s.svcLoading, svcLabel: s.svcLoading ? 'جارٍ إرسال الطلب…' : 'اشحن الآن', svcShake: s.svcShake ? 'shk' : '',
+      confirmService: () => this.confirmService(),
+      accents: ACCENTS.map((a) => ({ name:a[1], color:a[2], cls: s.acc === a[0] ? 'on' : '', tick: s.acc === a[0] ? '1' : '0', tap:() => this.setState({ acc:a[0] }) })),
+      notifs: NOTIFS.map((n, i) => ({ label:n[0], note:n[1], d:n[2], on:s.notif[i], cls: s.notif[i] ? 'on' : '', bd: i === NOTIFS.length - 1 ? '0' : '1px solid #2b2b35',
+        tap:() => { const next = this.state.notif.slice(); next[i] = !next[i]; this.setState({ notif:next }); } })),
+      toastCls: s.toastOn ? 'on' : '', toastText: s.toast
+    };
+  }
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  const app = new Component();
+  mountApp(app, '#app', '#tpl');
+});
+
+</script>
 </body>
 </html>
