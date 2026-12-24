@@ -2366,31 +2366,9 @@ const mkUser = (o, n) => Object.assign({
   role:'customer', job:null, banned:false, date:stamp(new Date()), verified:false, vpending:false, balance:0, deposited:0, items:[], notifs:[], vinfo:null,
   wid:String(30100200 + n * 37), ref:'ALLIIUP-' + hashStr(o.email).toString(36).toUpperCase().padStart(8, '7').slice(0, 8)
 }, o);
-const seedUsers = () => [
-  mkUser({ email:'admin@alliiup.app', pass:'admin123', name:'المدير', role:'admin', date:'2026-12-01 09:00' }, 0),
-  mkUser({ email:'demo@alliiup.app', pass:'123456', name:'عميل تجريبي', date:'2026-12-08 10:00', balance:12500,
-    items:[
-      { id:1, title:'تغذية المحفظة', ref:'DEP-20261210-A81F03C2', date:'2026-12-10 12:27', amount:5000, st:'ok', kind:'dep' },
-      { id:2, title:'شحن فري فاير', ref:'ORD-20261211-5D90B7E1', date:'2026-12-11 19:05', amount:1500, st:'ok', kind:'ord' }
-    ],
-    notifs:[{ id:'n1', text:'أهلاً بك في Alliiup! ابدأ بتغذية محفظتك.', date:'2026-12-08 10:00', read:false }] }, 1),
-  mkUser({ email:'ahmed@example.com', pass:'123456', name:'أحمد محمد', date:'2026-12-12 14:20', balance:20000 }, 2),
-  mkUser({ email:'sara@example.com', pass:'123456', name:'سارة علي', date:'2026-12-13 16:45', balance:3000 }, 3),
-  mkUser({ email:'mohamed@example.com', pass:'123456', name:'محمد كمال', date:'2026-12-14 08:10', balance:4000, vpending:true }, 4)
-];
-const seedReqs = () => [
-  { id:'r1', type:'dep', email:'ahmed@example.com', user:'أحمد محمد', line:'محفظة برافو', amount:150000, net:147750, ref:'DEP-20261217-1A2B3C4D', txn:'BRV-88231907', img:null, date:'2026-12-17 18:12', status:'pending' },
-  { id:'r2', type:'dep', email:'sara@example.com', user:'سارة علي', line:'محفظة كاشي لايت', amount:40000, net:39400, ref:'DEP-20261217-9F8E7D6C', txn:'CSH-5521048', img:null, date:'2026-12-17 20:40', status:'pending' },
-  { id:'r3', type:'ver', email:'mohamed@example.com', user:'محمد كمال', line:'جواز السفر', amount:5000, net:0, ref:'VER-20261216-77AA11BB', date:'2026-12-16 11:05', status:'pending',
-    vinfo:{ doc:'جواز السفر', name:'محمد كمال أحمد', no:'P0123456', dob:'1990-05-20', p1:null, p2:null, face:null } },
-  { id:'r4', type:'ord', email:'ahmed@example.com', user:'أحمد محمد', line:'شحن ببجي موبايل · قياسية', amount:1500, net:0, ref:'ORD-20261218-4C3B2A1D', target:'5123456789', date:'2026-12-18 09:30', status:'pending' }
-];
-const seedTickets = () => [
-  { id:'t1', email:'sara@example.com', user:'سارة علي', subject:'رصيد ببجي', date:'2026-12-17 21:02', status:'open',
-    msgs:[{ from:'user', name:'سارة علي', text:'لم يصلني رصيد شحن ببجي حتى الآن، أرجو المراجعة.', date:'2026-12-17 21:02' }] },
-  { id:'t2', email:'ahmed@example.com', user:'أحمد محمد', subject:'حد الإيداع', date:'2026-12-15 09:30', status:'closed',
-    msgs:[{ from:'user', name:'أحمد محمد', text:'كيف أرفع حد الإيداع؟', date:'2026-12-15 09:30' }, { from:'staff', name:'الدعم', text:'وثّق حسابك من الإعدادات لرفع الحدود.', date:'2026-12-15 10:05' }] }
-];
+const seedUsers = () => [];
+const seedReqs = () => [];
+const seedTickets = () => [];
 const STORE_KEY = 'alliiup_data_v2', SAVED_KEY = 'alliiup_saved';
 const lsGet = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
 const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
@@ -2671,11 +2649,41 @@ class Component extends DCLogic {
       atab:'req', rtab:'dep', sfilter:'open', newProd:'', ncat:'games', aEdit:null, tOpen:null,
       pEmail:'', pOld:'', pNew:'', pNew2:'', pMsg:'', confirmReset:false
     };
-    const ru = rem && this.state.users.find((x) => x.email === rem.email);
+    this.firebaseUid = null;
     this.later(() => this.setState({ splash:false }), 2000);
     this.initNav();
     this.initDevice();
-    if (ru && !ru.banned) this.later(() => this.enter(ru), 60);
+    this.initFirebaseSession();
+  }
+  async initFirebaseSession() {
+    try {
+      await window.AlliiupFirebase.ready;
+      window.AlliiupFirebase.onAuth(async (fbUser) => {
+        if (!fbUser) { this.firebaseUid = null; return; }
+        try {
+          const profile = await window.AlliiupFirebase.getProfile(fbUser.uid);
+          if (!profile) return;
+          if (profile.banned) { await window.AlliiupFirebase.signOut(); return; }
+          const u = Object.assign({}, profile, { uid:fbUser.uid, email:fbUser.email, pass:undefined });
+          this.firebaseUid = fbUser.uid;
+          this._noSave = true;
+          if (u.role === 'admin') {
+            const cloud = await window.AlliiupFirebase.getAdminState();
+            this.setState(Object.assign({ users:[u], cur:u.email }, cloud || {}));
+          } else { this.setState({ users:[u], cur:u.email }); }
+          this._noSave = false;
+          if (this.state.screen === 'login') this.enter(u);
+        } catch (e) { console.error('Firebase session:', e); }
+      });
+    } catch (e) { console.error('Firebase initialization failed:', e); this.say('تعذّر الاتصال بـ Firebase. تحقق من إعدادات المشروع.'); }
+  }
+  async persistFirebaseState() {
+    if (!this.firebaseUid || !window.AlliiupFirebase) return;
+    const me = this.state.users.find(x => x.uid === this.firebaseUid || x.email === this.state.cur);
+    if (me) await window.AlliiupFirebase.saveOwnProfile(this.firebaseUid, me);
+    if (me && me.role === 'admin') {
+      await window.AlliiupFirebase.saveAdminState({ reqs:this.state.reqs, tickets:this.state.tickets, svcs:this.state.svcs, mcfg:this.state.mcfg, seq:this.state.seq, tseq:this.state.tseq, codes:this.state.codes, cfg:this.state.cfg, users:this.state.users.map(({pass, ...u}) => u) });
+    }
   }
   componentWillUnmount() { this.timers.forEach(clearTimeout); }
   afterRender() {
@@ -2686,9 +2694,9 @@ class Component extends DCLogic {
   setState(p) {
     super.setState(p);
     this.navTrack();
-    if (!this._noSave && p && (p.users || p.reqs || p.tickets || p.svcs || p.mcfg || p.seq || p.tseq || p.codes || p.cfg)) {
+    if (!this._noSave && p && this.firebaseUid && window.AlliiupFirebase) {
       clearTimeout(this.saveT);
-      this.saveT = setTimeout(() => { if (!lsSet(STORE_KEY, { users:this.state.users, reqs:this.state.reqs, tickets:this.state.tickets, svcs:this.state.svcs, mcfg:this.state.mcfg, seq:this.state.seq, tseq:this.state.tseq, codes:this.state.codes, cfg:this.state.cfg })) this.say('مساحة التخزين في المتصفح ممتلئة، احذف بعض الصور'); }, 250);
+      this.saveT = setTimeout(() => { this.persistFirebaseState().catch(e => console.error('Firebase sync:', e)); }, 500);
     }
   }
   nextNo() { const n = this.state.seq; this.setState({ seq:n + 1 }); return n; }
@@ -2788,29 +2796,36 @@ class Component extends DCLogic {
   authFail(msg) { this.setState({ authShake:true, petErr:true, petOk:false }); this.later(() => this.setState({ authShake:false }), 500); this.say(msg); }
   authValid(s) {
     const email = s.fEmail.trim().toLowerCase();
-    if (s.authMode === 'signup') return s.fName.trim().length >= 2 && EMAIL_RE.test(email) && !s.users.some((x) => x.email === email) && s.fPass.length >= 6 && s.fPass === s.fPass2;
-    const u = s.users.find((x) => x.email === email);
-    return !!u && u.pass === s.fPass && !u.banned;
+    if (s.authMode === 'signup') return s.fName.trim().length >= 2 && EMAIL_RE.test(email) && s.fPass.length >= 6 && s.fPass === s.fPass2;
+    return EMAIL_RE.test(email) && !!s.fPass;
   }
   petUpd(patch) { if (this.state.petErr && this.authValid(Object.assign({}, this.state, patch))) patch.petErr = false; return patch; }
   petFoc() { const id = (document.activeElement || {}).id; this.setState({ petFocus: id === 'fn' ? 'fn' : (id === 'em' ? 'em' : ((id === 'pw' || id === 'pw2') ? 'pw' : '')) }); }
-  doLogin() {
+  async doLogin() {
     const s = this.state;
     if (s.logging) return;
     const email = s.fEmail.trim().toLowerCase();
     if (!EMAIL_RE.test(email)) return this.authFail('اكتب بريداً إلكترونياً صحيحاً');
     if (!s.fPass) return this.authFail('اكتب كلمة المرور');
     this.setState({ logging:true });
-    this.later(() => {
-      const st = this.state;
-      const u = st.users.find((x) => x.email === email);
-      if (!u) { this.setState({ logging:false }); return this.authFail('البريد أو كلمة المرور غير صحيحة'); }
-      if (u.pass !== st.fPass) { this.setState({ logging:false }); return this.authFail('البريد أو كلمة المرور غير صحيحة'); }
-      if (u.banned) { this.setState({ logging:false }); return this.authFail('تم حظر هذا الحساب. تواصل مع الدعم الفني.'); }
-      if (st.remember) lsSet(SAVED_KEY, { email }); else lsDel(SAVED_KEY);
+    try {
+      await window.AlliiupFirebase.ready;
+      const result = await window.AlliiupFirebase.signIn(email, s.fPass);
+      const profile = await window.AlliiupFirebase.getProfile(result.user.uid);
+      if (!profile) throw new Error('PROFILE_MISSING');
+      if (profile.banned) throw new Error('USER_BANNED');
+      const u = Object.assign({}, profile, { uid:result.user.uid, email:result.user.email, pass:undefined });
+      const users = this.state.users.filter(x => x.email !== u.email).concat([u]);
+      this.firebaseUid = result.user.uid;
+      this._noSave = true; this.setState({ users }); this._noSave = false;
+      if (s.remember) lsSet(SAVED_KEY, { email }); else lsDel(SAVED_KEY);
       this.setState({ petOk:true, petErr:false });
-      this.later(() => { this.setState({ petOk:false }); this.enter(u); }, 700);
-    }, 900);
+      this.later(() => { this.setState({ petOk:false }); this.enter(u); }, 300);
+    } catch (e) {
+      this.setState({ logging:false });
+      const code = e && e.message;
+      this.authFail(code === 'USER_BANNED' ? 'تم حظر هذا الحساب. تواصل مع الدعم الفني.' : code === 'PROFILE_MISSING' ? 'لم يتم العثور على ملف الحساب. تواصل مع المدير.' : 'البريد أو كلمة المرور غير صحيحة');
+    }
   }
   enter(u) {
     const staff = u.role === 'admin' || u.role === 'staff';
@@ -2820,7 +2835,7 @@ class Component extends DCLogic {
     this.setState({ logging:false, petFocus:'', petErr:false, petOk:false, cur:u.email, screen: staff ? 'admin' : 'main', tab:'home', sub:null, sheet:null,
       atab: this.firstTab(u), rtab: this.firstChip(u), pEmail:u.email, pOld:'', pNew:'', pNew2:'', pEmPass:'', acctOpen:null, pMsg:'', confirmReset:false, dstep:0 });
   }
-  doSignup() {
+  async doSignup() {
     const s = this.state;
     if (s.logging) return;
     const name = s.fName.trim(), email = s.fEmail.trim().toLowerCase();
@@ -2828,18 +2843,26 @@ class Component extends DCLogic {
     if (!EMAIL_RE.test(email)) return this.authFail('اكتب بريداً إلكترونياً صحيحاً');
     if (s.fPass.length < 6) return this.authFail('كلمة المرور يجب ألا تقل عن 6 أحرف');
     if (s.fPass !== s.fPass2) return this.authFail('كلمتا المرور غير متطابقتين');
-    if (s.users.some((x) => x.email === email)) return this.authFail('هذا البريد مسجّل من قبل، سجّل الدخول');
     this.setState({ logging:true });
-    this.later(() => {
-      const st = this.state;
-      const u = mkUser({ email, pass:st.fPass, name, notifs:[{ id:'n' + Date.now(), text:'أهلاً بك في Alliiup! ابدأ بتغذية محفظتك ثم وثّق حسابك لفتح كل الخدمات.', date:stamp(new Date()), read:false }] }, st.users.length);
-      this.setState({ users: st.users.concat([u]) });
-      if (st.remember) lsSet(SAVED_KEY, { email }); else lsDel(SAVED_KEY);
+    try {
+      await window.AlliiupFirebase.ready;
+      const result = await window.AlliiupFirebase.signUp(email, s.fPass);
+      const u = mkUser({ uid:result.user.uid, email, name, role:'customer', pass:undefined,
+        notifs:[{ id:'n' + Date.now(), text:'أهلاً بك في Alliiup! ابدأ بتغذية محفظتك ثم وثّق حسابك لفتح كل الخدمات.', date:stamp(new Date()), read:false }] }, this.state.users.length);
+      await window.AlliiupFirebase.createProfile(result.user.uid, u);
+      this.firebaseUid = result.user.uid;
+      this._noSave = true; this.setState({ users:this.state.users.concat([u]) }); this._noSave = false;
+      if (s.remember) lsSet(SAVED_KEY, { email }); else lsDel(SAVED_KEY);
       this.setState({ petOk:true, petErr:false });
-      this.later(() => { this.setState({ petOk:false }); this.enter(u); this.say('تم إنشاء حسابك بنجاح'); this.later(() => this.setState({ sub:'guide', guideFirst:true }), 450); }, 850);
-    }, 1000);
+      this.later(() => { this.setState({ petOk:false }); this.enter(u); this.say('تم إنشاء حسابك بنجاح'); this.later(() => this.setState({ sub:'guide', guideFirst:true }), 450); }, 350);
+    } catch (e) {
+      this.setState({ logging:false });
+      this.authFail(e && e.code === 'auth/email-already-in-use' ? 'هذا البريد مسجّل من قبل، سجّل الدخول' : 'تعذّر إنشاء الحساب. تحقق من إعدادات Firebase وحاول مجدداً.');
+    }
   }
-  logout() {
+  async logout() {
+    try { if (window.AlliiupFirebase) await window.AlliiupFirebase.signOut(); } catch(e) {}
+    this.firebaseUid = null;
     lsDel(SAVED_KEY);
     this.uid = '';
     this.setState({ petFocus:'', petErr:false, petOk:false, screen:'login', cur:null, sub:null, sheet:null, tab:'home', authMode:'login', fPass:'', fEmail:'', remember:false, fPass2:'', fName:'', showPw:false });
@@ -4105,5 +4128,36 @@ window.addEventListener('DOMContentLoaded', () => {
 });
 
 </script>
+
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
+import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+const firebaseConfig = {
+  apiKey: "AIzaSyBcvNKPFIZANGNr976AZbfaksk4oAIzj7g",
+  authDomain: "ali-store-a1fbb.firebaseapp.com",
+  projectId: "ali-store-a1fbb",
+  storageBucket: "ali-store-a1fbb.firebasestorage.app",
+  messagingSenderId: "969846070887",
+  appId: "1:969846070887:web:42101c8ebee453b7e93ec2",
+  measurementId: "G-3V9N363C53"
+};
+let app, auth, db;
+const cleanProfile = p => { const x={...p}; delete x.pass; delete x.password; return x; };
+const ready = (async()=>{ app=initializeApp(firebaseConfig); auth=getAuth(app); db=getFirestore(app); return true; })();
+window.AlliiupFirebase = {
+ ready,
+ async signIn(email,password){ await ready; return signInWithEmailAndPassword(auth,email,password); },
+ async signUp(email,password){ await ready; return createUserWithEmailAndPassword(auth,email,password); },
+ async signOut(){ await ready; return signOut(auth); },
+ onAuth(callback){ onAuthStateChanged(auth,callback); },
+ async getProfile(uid){ await ready; const s=await getDoc(doc(db,'users',uid)); return s.exists()?s.data():null; },
+ async createProfile(uid,profile){ await ready; await setDoc(doc(db,'users',uid),{...cleanProfile(profile), role:'customer', createdAt:serverTimestamp(), updatedAt:serverTimestamp()}); },
+ async saveOwnProfile(uid,profile){ await ready; const p=cleanProfile(profile); delete p.role; delete p.balance; delete p.deposited; delete p.banned; delete p.verified; delete p.vpending; delete p.job; await setDoc(doc(db,'users',uid),{...p,updatedAt:serverTimestamp()},{merge:true}); },
+ async getAdminState(){ await ready; const s=await getDoc(doc(db,'appData','adminState')); return s.exists()?s.data():null; },
+ async saveAdminState(data){ await ready; await setDoc(doc(db,'appData','adminState'),{...data,updatedAt:serverTimestamp()}); }
+};
+</script>
+
 </body>
 </html>
